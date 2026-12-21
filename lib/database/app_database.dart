@@ -14,6 +14,7 @@ import 'package:daily_you/providers/spaces_provider.dart';
 import 'package:daily_you/providers/people_provider.dart';
 
 import 'package:daily_you/config_provider.dart';
+import 'package:daily_you/database/entry_store.dart';
 import 'package:daily_you/database/attachment_storage.dart';
 import 'package:daily_you/database/mood_scale_dao.dart';
 import 'package:daily_you/l10n/generated/app_localizations.dart';
@@ -38,6 +39,7 @@ import 'package:daily_you/providers/mood_scale_provider.dart';
 import 'package:daily_you/providers/stats_layout_provider.dart';
 import 'package:daily_you/providers/tags_provider.dart';
 import 'package:daily_you/providers/templates_provider.dart';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
@@ -124,7 +126,23 @@ class AppDatabase {
     }
 
     await AppDatabase.instance.open();
+    // Never purge media while replacing a database or running a background backup.
+    if (allowMigration && success && !forceWithoutSync) {
+      try {
+        await EntryStore.instance.purgeExpired();
+      } catch (error, stack) {
+        _logger.warning('Could not empty expired bin items', error, stack);
+      }
+    }
     return success;
+  }
+
+  Future<bool> hasLocalDatabase() async {
+    if (await File(await getInternalPath()).exists()) return true;
+    if (!Platform.isAndroid) return false;
+    final legacyDirectory = await getExternalStorageDirectory();
+    return legacyDirectory != null &&
+        await File(join(legacyDirectory.path, databaseFileName)).exists();
   }
 
   /// Returns whether it is safe to open the internal database. False means a
@@ -162,7 +180,7 @@ class AppDatabase {
     }
   }
 
-  static const schemaVersion = 10;
+  static const schemaVersion = 11;
 
   Future<void> open() async {
     _database = await openDatabase(_internalPath!,
@@ -320,7 +338,7 @@ class AppDatabase {
       if (externalLocation == null) return;
 
       final exportName =
-          "$databaseFileName.export_${DateTime.now().millisecondsSinceEpoch}";
+          "$databaseFileName.export_${WallClock.now().millisecondsSinceEpoch}";
       final exportPath = join(dirname(_internalPath!), exportName);
 
       await externalSyncHealth.record("external database write", () async {
@@ -357,7 +375,7 @@ class AppDatabase {
       if (externalBytes == null) return false;
 
       final temporaryName =
-          "$databaseFileName.${DateTime.now().millisecondsSinceEpoch}.tmp";
+          "$databaseFileName.${WallClock.now().millisecondsSinceEpoch}.tmp";
       await internalStore.write(temporaryName, externalBytes);
 
       final temporaryPath = join(dirname(_internalPath!), temporaryName);
@@ -381,7 +399,7 @@ class AppDatabase {
   /// Return whether the external database is newer
   Future<bool> _isExternalDatabaseNewer(FileStore externalLocation) async {
     final internalModifiedTime =
-        await internalStore.modifiedTime(databaseFileName) ?? DateTime.now();
+        await internalStore.modifiedTime(databaseFileName) ?? WallClock.now();
 
     final externalModifiedTime =
         await externalLocation.modifiedTime(databaseFileName) ??
@@ -457,7 +475,7 @@ CREATE TABLE $attachmentsTable (
           : const Locale('en');
     }
     final l10n = await AppLocalizations.delegate.load(locale);
-    final now = DateTime.now();
+    final now = WallClock.now();
 
     final welcomeEntry = await EntriesProvider.instance.add(
       Entry(
@@ -536,6 +554,7 @@ CREATE TABLE $tagsTable (
     ${TagFields.iconType} INTEGER NOT NULL DEFAULT 0,
     ${TagFields.name} TEXT NOT NULL,
     ${TagFields.tagType} INTEGER NOT NULL,
+    ${TagFields.shape} TEXT NOT NULL DEFAULT 'pill',
     ${TagFields.color} INTEGER,
     ${TagFields.sortOrder} INTEGER NOT NULL DEFAULT 0,
     ${TagFields.timeCreate} DATETIME NOT NULL DEFAULT (DATETIME('now')),
@@ -880,6 +899,14 @@ CREATE TABLE IF NOT EXISTS $entryPeopleTable (
   }
 
   Future<void> _ensureHybridSchema(Database db) async {
+    if (await _tableExists(db, tagsTable) &&
+        !await _columnExists(db, tagsTable, TagFields.shape)) {
+      await db.execute(
+          "ALTER TABLE $tagsTable ADD COLUMN shape TEXT NOT NULL DEFAULT 'pill'");
+    }
+    await db.execute('''CREATE TABLE IF NOT EXISTS entry_bin (
+      entry_id INTEGER PRIMARY KEY REFERENCES entries(id) ON DELETE CASCADE,
+      expires_at INTEGER NOT NULL)''');
     await _createSongTables(db);
     if (!await _columnExists(db, entrySongsTable, EntrySongFields.album)) {
       await db.execute('ALTER TABLE $entrySongsTable ADD COLUMN album TEXT');

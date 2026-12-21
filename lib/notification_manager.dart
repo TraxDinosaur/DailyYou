@@ -5,6 +5,7 @@
 import 'dart:io';
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:daily_you/main.dart';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -79,10 +80,7 @@ class NotificationManager {
               AndroidFlutterLocalNotificationsPlugin>()!
           .requestNotificationsPermission();
 
-      if (hasPermissions ?? false) {
-        await requestExactAlarmPermission();
-        return true;
-      }
+      return hasPermissions ?? false;
     }
     return false;
   }
@@ -204,6 +202,6 @@ class NotificationManager {
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
         )),
-        payload: DateTime.now().toIso8601String());
+        payload: WallClock.now().toIso8601String());
   }
 }

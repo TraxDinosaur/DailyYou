@@ -17,6 +17,7 @@ import 'package:daily_you/providers/entry_songs_provider.dart';
 import 'package:daily_you/models/attachment.dart';
 import 'package:daily_you/providers/entry_attachments_provider.dart';
 import 'package:daily_you/providers/tags_provider.dart';
+import 'package:daily_you/providers/today_provider.dart';
 import 'package:daily_you/time_manager.dart';
 import 'package:daily_you/utils/calendar_month_table.dart';
 import 'package:daily_you/widgets/calendar_view_options_dialog.dart';
@@ -80,15 +81,14 @@ class _VerticalCalendarState extends State<VerticalCalendar>
 
   final _showTodayButton = ValueNotifier<bool>(false);
   final _scrolling = ValueNotifier<bool>(false);
-  DateTime _visibleMonth = DateTime.now();
+  late DateTime _visibleMonth;
   String _cachedLocale = '';
 
   int? _lastFirstDayIndex;
   double _cellWidth = 0;
   List<String> _dayLabels = [];
 
-  final DateTime _today =
-      DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+  late DateTime _today;
 
   @override
   bool get wantKeepAlive => true;
@@ -103,6 +103,10 @@ class _VerticalCalendarState extends State<VerticalCalendar>
   void didChangeDependencies() {
     super.didChangeDependencies();
 
+    final today = context.today;
+    final todayChanged = _lastFirstDayIndex != null && today != _today;
+    _today = today;
+
     final configProvider = Provider.of<ConfigProvider>(context, listen: false);
     final firstDayIndex = configProvider.getFirstDayOfWeekIndex(context);
     final newLocale = TimeManager.currentLocale(context);
@@ -115,10 +119,11 @@ class _VerticalCalendarState extends State<VerticalCalendar>
     final jalaliChanged = newIsJalali != _isJalali;
     _isJalali = newIsJalali;
 
-    if (firstDayChanged || jalaliChanged) {
+    if (firstDayChanged || jalaliChanged || todayChanged) {
       _lastFirstDayIndex = firstDayIndex;
       _resetMonths(firstDayIndex);
-      _visibleMonth = DateTime.now();
+      _visibleMonth = _today;
+      if (todayChanged) _initialScrollDone = false;
     }
 
     if (firstDayChanged || localeChanged || jalaliChanged) {
@@ -590,9 +595,9 @@ class _VerticalCalendarState extends State<VerticalCalendar>
       },
       initialDate: entriesProvider.entries.isNotEmpty
           ? entriesProvider.entries.first.timeCreate
-          : DateTime.now(),
+          : _today,
       firstDate: _floorDate,
-      lastDate: DateTime.now(),
+      lastDate: _today,
     );
 
     if (picked == null || !mounted) return;
@@ -618,8 +623,11 @@ class _VerticalCalendarState extends State<VerticalCalendar>
 
   Future<void> _onMonthLabelTap(BuildContext context) async {
     final DateTime? selected = await showYearMonthPicker(context,
-        initialDate: _visibleMonth, isJalali: _isJalali);
-    if (selected == null) return;
+        journalDates:
+            context.read<EntriesProvider>().entries.map((e) => e.timeCreate),
+        initialDate: _visibleMonth,
+        isJalali: _isJalali);
+    if (selected == null || !mounted) return;
     _jumpToMonth(selected);
   }
 

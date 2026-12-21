@@ -1,5 +1,6 @@
 // Behavior based on DenserMeerkat/June (GPL-3.0)
 import 'dart:async';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
@@ -506,7 +507,7 @@ class _AddSongDialogState extends State<AddSongDialog> {
                     previewUrl: _previewUrl ?? _resolved?.previewUrl ?? widget.initialSong?.previewUrl,
                     previewStartMs: widget.initialSong?.previewStartMs ?? 0,
                     previewEndMs: widget.initialSong?.previewEndMs,
-                    timeCreate: widget.initialSong?.timeCreate ?? DateTime.now(),
+                    timeCreate: widget.initialSong?.timeCreate ?? WallClock.now(),
                   );
                   Navigator.of(context).pop(song);
                 },

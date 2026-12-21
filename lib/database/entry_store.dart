@@ -5,6 +5,8 @@
 import 'dart:async';
 
 import 'package:daily_you/database/app_database.dart';
+import 'package:daily_you/config_provider.dart';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/database/entry_dao.dart';
 import 'package:daily_you/database/entry_location_dao.dart';
 import 'package:daily_you/database/entry_song_dao.dart';
@@ -22,7 +24,6 @@ import 'package:daily_you/providers/people_provider.dart';
 import 'package:daily_you/providers/spaces_provider.dart';
 import 'package:daily_you/providers/entry_attachments_provider.dart';
 import 'package:daily_you/providers/tags_provider.dart';
-import 'package:daily_you/time_manager.dart';
 import 'package:daily_you/utils/webdav_sync_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
@@ -119,7 +120,37 @@ class EntryStore with ChangeNotifier {
 
   Future<void> delete(Entry entry) => deleteMany([entry]);
 
-  Future<void> deleteMany(List<Entry> entriesToDelete) async {
+  Future<void> discard(List<Entry> items) async {
+    final days = ConfigProvider.instance.get(Settings.binDays);
+    if (days == 0) return deleteMany(items);
+    if (![7, 30, 90].contains(days)) throw StateError('Invalid bin retention');
+    final expiry =
+        WallClock.now().add(Duration(days: days)).millisecondsSinceEpoch;
+    await AppDatabase.instance.database!.transaction((txn) async {
+      for (final entry in items) {
+        await txn
+            .insert('entry_bin', {'entry_id': entry.id!, 'expires_at': expiry});
+      }
+    });
+    await load();
+    await AppDatabase.instance.updateExternalDatabase();
+  }
+
+  Future<void> restoreFromBin(int id) async {
+    await AppDatabase.instance.database!
+        .delete('entry_bin', where: 'entry_id = ?', whereArgs: [id]);
+    await load();
+    await AppDatabase.instance.updateExternalDatabase();
+  }
+
+  Future<void> purgeExpired() async {
+    final expired = await EntryDao.getAll(
+        inBin: true, expiredBy: WallClock.now().millisecondsSinceEpoch);
+    if (expired.isNotEmpty) await deleteMany(expired, onlyBinned: true);
+  }
+
+  Future<void> deleteMany(List<Entry> entriesToDelete,
+      {bool onlyBinned = false}) async {
     if (entriesToDelete.isEmpty) return;
     final entryIds = {for (final entry in entriesToDelete) entry.id!};
     final attachments = [
@@ -128,10 +159,21 @@ class EntryStore with ChangeNotifier {
     ];
 
     await AppDatabase.instance.database!.transaction((transaction) async {
+      if (onlyBinned) {
+        for (final id in entryIds) {
+          final count = await transaction
+              .delete('entry_bin', where: 'entry_id = ?', whereArgs: [id]);
+          if (count != 1) throw StateError('Bin contents changed');
+        }
+      }
       for (final attachment in attachments) {
         await EntryAttachmentDao.remove(attachment, executor: transaction);
       }
       for (final entryId in entryIds) {
+        if (!onlyBinned) {
+          await transaction
+              .delete('entry_bin', where: 'entry_id = ?', whereArgs: [entryId]);
+        }
         await EntryTagDao.removeAllForEntry(entryId, executor: transaction);
         await EntrySongDao.removeAllForEntry(entryId, executor: transaction);
         await EntryLocationDao.removeForEntry(entryId, executor: transaction);
@@ -178,7 +220,7 @@ class EntryStore with ChangeNotifier {
 
   Future<void> deleteAll(Function(String) updateStatus) async {
     updateStatus("0%");
-    final allEntries = entries.toList();
+    final allEntries = [...entries, ...await EntryDao.getAll(inBin: true)];
     var processedEntries = 0;
     for (final entry in allEntries) {
       await delete(entry);
@@ -193,13 +235,6 @@ class EntryStore with ChangeNotifier {
 
   int getIndexOfEntry(int entryId) {
     return entries.indexWhere((entry) => entry.id == entryId);
-  }
-
-  Entry? getEntryForToday() {
-    if (entries.isNotEmpty && TimeManager.isToday(entries.first.timeCreate)) {
-      return entries.first;
-    }
-    return null;
   }
 
   Entry? getEntryForDate(DateTime date) {

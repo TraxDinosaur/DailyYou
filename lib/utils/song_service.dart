@@ -1,5 +1,6 @@
 // Behavior based on DenserMeerkat/June (GPL-3.0)
 import 'dart:convert';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'dart:io';
 
 import 'package:daily_you/database/song_storage.dart';
@@ -40,7 +41,7 @@ class SongFetchResult {
       album: album,
       coverPath: coverPath,
       previewUrl: previewUrl,
-      timeCreate: timeCreate ?? DateTime.now(),
+      timeCreate: timeCreate ?? WallClock.now(),
     );
   }
 }
@@ -249,7 +250,7 @@ class SongService {
             coverRes.statusCode == 200 &&
             coverRes.body.isNotEmpty) {
           final fileName =
-              'song_${videoId}_${DateTime.now().millisecondsSinceEpoch}.jpg';
+              'song_${videoId}_${WallClock.now().millisecondsSinceEpoch}.jpg';
           localCoverPath = await SongStorage.instance
               .saveCover(fileName, coverRes.body);
         }

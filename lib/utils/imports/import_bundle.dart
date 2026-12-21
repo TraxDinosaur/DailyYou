@@ -39,6 +39,7 @@ class ImportedCategory {
 
 class ImportedTagDefinition {
   const ImportedTagDefinition({
+    this.shape = TagShape.pill,
     required this.name,
     required this.tagType,
     this.categoryName,
@@ -50,6 +51,7 @@ class ImportedTagDefinition {
 
   final String name;
   final TagType tagType;
+  final TagShape shape;
   final String? categoryName;
   final int? color;
   final String? icon;
@@ -102,9 +104,10 @@ sealed class ImportedMedia {
 }
 
 final class BytesMedia extends ImportedMedia {
-  const BytesMedia(this.bytes);
+  const BytesMedia(this.read, {this.fileName});
 
-  final Uint8List bytes;
+  final Future<Uint8List> Function() read;
+  final String? fileName;
 }
 
 final class FileMedia extends ImportedMedia {

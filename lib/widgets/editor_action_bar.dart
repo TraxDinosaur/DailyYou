@@ -466,6 +466,8 @@ class _EditorActionBarState extends State<EditorActionBar> {
                           child: ActionBarPill(
                             metrics: metrics,
                             split: split,
+                            entries: entries,
+                            maxWidth: maxPillWidth,
                             showingMainActions: showingMainActions,
                             onShowOverflow: (buttonContext) => _overflowPopup
                                 .show(buttonContext, split.overflow),

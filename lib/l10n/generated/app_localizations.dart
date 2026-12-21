@@ -650,6 +650,78 @@ abstract class AppLocalizations {
   /// **'Title…'**
   String get titleHint;
 
+  /// No description provided for @tagPill.
+  ///
+  /// In en, this message translates to:
+  /// **'Pill'**
+  String get tagPill;
+
+  /// No description provided for @tagRounded.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded'**
+  String get tagRounded;
+
+  /// No description provided for @tagSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get tagSquare;
+
+  /// No description provided for @binTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently deleted'**
+  String get binTitle;
+
+  /// No description provided for @binRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep newly deleted logs'**
+  String get binRetention;
+
+  /// No description provided for @binOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off (delete permanently)'**
+  String get binOff;
+
+  /// No description provided for @binDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String binDaysLabel(int days);
+
+  /// No description provided for @moveToBin.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Recently deleted for {days} days? Logs and attachments remain in backups. WebDAV deletion waits until permanent removal.'**
+  String moveToBin(int days);
+
+  /// No description provided for @deleteForeverPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete this log and its attachments? This cannot be undone.'**
+  String get deleteForeverPrompt;
+
+  /// No description provided for @releaseChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates on startup'**
+  String get releaseChecks;
+
+  /// No description provided for @releaseChecksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts GitHub at most once a day when network access is enabled.'**
+  String get releaseChecksHint;
+
+  /// No description provided for @releaseAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get releaseAvailable;
+
   /// No description provided for @deleteLogTitle.
   ///
   /// In en, this message translates to:
@@ -931,6 +1003,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick a fixed time for the reminder'**
   String get settingsFixedReminderTimeDescription;
+
+  /// Title of the dialog asking whether to allow exact alarms for reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Allow exact alarms?'**
+  String get settingsExactAlarmsTitle;
+
+  /// Body of the exact alarms dialog explaining that reminders may be delayed without the permission
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms may be delayed by several minutes unless you allow exact alarms.'**
+  String get settingsExactAlarmsDescription;
 
   /// No description provided for @settingsAlwaysSendReminderTitle.
   ///
@@ -1309,6 +1393,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} tag} other{{count} tags}}'**
   String tagCount(num count);
+
+  /// No description provided for @dateFilterLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {count} days'**
+  String dateFilterLastDays(int count);
+
+  /// No description provided for @dateFilterThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get dateFilterThisMonth;
+
+  /// No description provided for @dateFilterThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get dateFilterThisYear;
+
+  /// No description provided for @dateFilterLastYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Last year'**
+  String get dateFilterLastYear;
 
   /// Date filter option covering the most recent months
   ///
@@ -1874,6 +1982,12 @@ abstract class AppLocalizations {
   /// **'Daylio'**
   String get formatDaylio;
 
+  /// No description provided for @formatDayOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Day One'**
+  String get formatDayOne;
+
   /// No description provided for @formatDiarium.
   ///
   /// In en, this message translates to:
@@ -2018,6 +2132,12 @@ abstract class AppLocalizations {
   /// **'Passwords do not match'**
   String get settingsSecurityPasswordsDoNotMatch;
 
+  /// Warning shown above the password fields when setting a password, explaining that a forgotten password locks the user out
+  ///
+  /// In en, this message translates to:
+  /// **'If you forget it, you won\'t be able to open Daily You.'**
+  String get settingsSecurityPasswordWarning;
+
   /// No description provided for @requiredPrompt.
   ///
   /// In en, this message translates to:
@@ -2083,6 +2203,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'consider supporting'**
   String get settingsConsiderSupporting;
+
+  /// No description provided for @supportBannerOpenSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily You is open-source'**
+  String get supportBannerOpenSourceTitle;
+
+  /// No description provided for @supportBannerFeedbackPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your feedback'**
+  String get supportBannerFeedbackPrompt;
 
   /// No description provided for @imagesTitle.
   ///
@@ -2233,6 +2365,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove Tags'**
   String get removeTagsTitle;
+
+  /// Title of the dialog confirming whether to discard unsaved changes
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardChangesTitle;
+
+  /// Body of the discard changes dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes will be lost.'**
+  String get discardChangesDescription;
 
   /// Label of the button that applies the chosen changes
   ///
@@ -2497,6 +2641,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose emoji'**
   String get chooseMoodEmoji;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinue;
+
+  /// No description provided for @onboardingFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Start journaling'**
+  String get onboardingFinish;
+
+  /// No description provided for @onboardingImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming from another app?'**
+  String get onboardingImportTitle;
+
+  /// No description provided for @onboardingImportDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring your existing logs, or start fresh.'**
+  String get onboardingImportDescription;
+
+  /// No description provided for @onboardingStorageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change these later in Settings.'**
+  String get onboardingStorageNote;
+
+  /// No description provided for @onboardingWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Daily You'**
+  String get onboardingWelcomeTitle;
+
+  /// No description provided for @onboardingWelcomeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day is worth remembering.'**
+  String get onboardingWelcomeDescription;
+
+  /// No description provided for @onboardingRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it a habit'**
+  String get onboardingRemindersTitle;
+
+  /// No description provided for @onboardingStorageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your logs safe'**
+  String get onboardingStorageTitle;
+
+  /// No description provided for @onboardingRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup'**
+  String get onboardingRestore;
+
+  /// No description provided for @onboardingMoodsCustomize.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize moods'**
+  String get onboardingMoodsCustomize;
+
+  /// No description provided for @onboardingRemindersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Set random or scheduled reminders to capture your day.'**
+  String get onboardingRemindersDescription;
+
+  /// No description provided for @permissionDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission needed'**
+  String get permissionDeniedTitle;
+
+  /// No description provided for @settingsAutoBackupNotificationsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backups need the notification permission so they can run in the background.'**
+  String get settingsAutoBackupNotificationsRequired;
+
+  /// No description provided for @settingsRemindersNotificationsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders need the notification permission.'**
+  String get settingsRemindersNotificationsRequired;
+
+  /// No description provided for @storagePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing a folder needs the storage permission.'**
+  String get storagePermissionDenied;
 }
 
 class _AppLocalizationsDelegate

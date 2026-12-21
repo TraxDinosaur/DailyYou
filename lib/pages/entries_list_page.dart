@@ -3,6 +3,8 @@
 // Additional terms under GPLv3 section 7 apply; see ADDITIONAL_TERMS.md.
 
 import 'package:daily_you/layouts/fast_page_view_scroll_physics.dart';
+import 'package:daily_you/layouts/window_size_class.dart';
+import 'package:daily_you/time_manager.dart';
 import 'package:daily_you/models/entry.dart';
 import 'package:daily_you/pages/entry_view_page.dart';
 import 'package:daily_you/providers/entries_provider.dart';
@@ -27,6 +29,7 @@ class EntriesListPage extends StatefulWidget {
 
 class _EntriesListPageState extends State<EntriesListPage> {
   late PageController _pageController;
+  late int _selected = widget.index;
 
   @override
   void initState() {
@@ -49,7 +52,7 @@ class _EntriesListPageState extends State<EntriesListPage> {
           physics: FastPageViewScrollPhysics(),
           reverse: true,
           itemCount: entries.length,
-          onPageChanged: null,
+          onPageChanged: (index) => setState(() => _selected = index),
           itemBuilder: (context, index) {
             return EntryViewPage(
               entryId: entries[index].id!,
@@ -71,6 +74,31 @@ class _EntriesListPageState extends State<EntriesListPage> {
     Provider.of<EntriesProvider>(context);
     final entries = widget.getEntries();
     final pages = _buildPages(entries);
+    if (WindowSizeClass.of(context).hasPersistentSidebar &&
+        entries.length > 1) {
+      return Scaffold(
+          body: Row(children: [
+        SizedBox(
+            width: 320,
+            child: SafeArea(
+                child: ListView.builder(
+              key: const PageStorageKey('journal-sidebar'),
+              itemCount: entries.length,
+              itemBuilder: (context, i) => ListTile(
+                selected: i == _selected,
+                selectedTileColor:
+                    Theme.of(context).colorScheme.secondaryContainer,
+                title: Text(
+                    TimeManager.formatDate(entries[i].timeCreate, context)),
+                subtitle: Text(entries[i].text,
+                    maxLines: 2, overflow: TextOverflow.ellipsis),
+                onTap: () => _pageController.jumpToPage(i),
+              ),
+            ))),
+        const VerticalDivider(width: 1),
+        Expanded(child: pages),
+      ]));
+    }
     if (!isDesktopPlatform) return pages;
 
     return ListenableBuilder(

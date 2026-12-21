@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.1 — 2026-12-21
+
+- Update Daily You to v3.12.0: onboarding, mood widget and reminder actions, daily refresh, shortcut fixes, permissions and multi-journal Day One imports.
+- Add indexed fuzzy search, five calendar-aware search shortcuts, a yearly activity grid in the calendar month picker and a journal sidebar on expanded screens.
+- Choose tag shapes alongside icons and colors. Tap a tag's log count in Settings to browse matching entries.
+- Enable Recently deleted in Backup & Restore to keep newly deleted logs for 7, 30 or 90 days. Default remains permanent deletion. Changing retention does not change existing expiry dates. Full backups include retained logs; WebDAV removal waits for permanent deletion.
+- Rotate single automatic backups only after verifying the replacement upload. Optional update notifications link to GitHub release notes and require network consent.
+
+Back up your journal before upgrading. Database schema 11 cannot be opened by older versions. Keep the pre-upgrade backup for rollback.
+
 ## 1.1.1 — 2026-11-15
 
 - Fix Spaces & People remaining light in dark mode by using the application's Material theme components for the page, controls and dialogs.

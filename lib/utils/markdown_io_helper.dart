@@ -1,4 +1,5 @@
 // Behavior based on DenserMeerkat/June (GPL-3.0)
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/models/entry.dart';
 
 class MarkdownIoHelper {
@@ -18,7 +19,7 @@ class MarkdownIoHelper {
 
   /// Parses a Markdown document with optional YAML frontmatter into an [Entry].
   static Entry parseMarkdownEntry(String markdown, {DateTime? fallbackDate}) {
-    DateTime date = fallbackDate ?? DateTime.now();
+    DateTime date = fallbackDate ?? WallClock.now();
     int? mood;
     String body = markdown.trim();
 
@@ -48,7 +49,7 @@ class MarkdownIoHelper {
       text: body,
       mood: mood,
       timeCreate: date,
-      timeModified: DateTime.now(),
+      timeModified: WallClock.now(),
     );
   }
 }

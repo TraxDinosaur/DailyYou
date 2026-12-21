@@ -18,6 +18,7 @@ import 'package:daily_you/utils/backup_encryption.dart';
 import 'package:daily_you/utils/cancellation_token.dart';
 import 'package:daily_you/utils/operation_outcome.dart';
 import 'package:daily_you/utils/password_store.dart';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/utils/zip_utils.dart';
 import 'package:daily_you/widgets/app_dialog.dart';
 import 'package:daily_you/widgets/auth_popup.dart';
@@ -45,9 +46,9 @@ class BackupRestoreUtils {
       BackupPasswordStore.isEnabled ? BackupPasswordStore.password : null;
 
   static String _backupName(String prefix) =>
-      "$prefix${DateTime.now().toIso8601String().replaceAll(':', '-')}.zip";
+      "$prefix${WallClock.now().toIso8601String().replaceAll(':', '-')}.zip";
 
-  static Future<void> _writeBackup({
+  static Future<String> _writeBackup({
     required PickedDirectory destination,
     required String name,
     required void Function(double percent) onCompress,
@@ -113,6 +114,13 @@ class BackupRestoreUtils {
       if (!transferred) {
         throw Exception('Failed to transfer backup to $outputName');
       }
+      if (name.startsWith(autoBackupPrefix) &&
+          await destination.store.size(outputName) !=
+              await backupFile.length()) {
+        throw StateError(
+            'Backup size verification failed; previous archives retained');
+      }
+      return outputName;
     } finally {
       onCleanup();
       if (await stagedArchive.exists()) {
@@ -128,7 +136,7 @@ class BackupRestoreUtils {
   }
 
   static Future<void> _recordBackup({bool automatic = false}) async {
-    final now = DateTime.now().toIso8601String();
+    final now = WallClock.now().toIso8601String();
     await ConfigProvider.instance.set(Settings.lastBackup, now);
     if (automatic) {
       await ConfigProvider.instance.set(Settings.lastAutoBackup, now);
@@ -162,8 +170,10 @@ class BackupRestoreUtils {
       return false;
     }
 
+    final keep = ConfigProvider.instance.get(Settings.autoBackupMaxCount);
+    late String uploaded;
     try {
-      await _writeBackup(
+      uploaded = await _writeBackup(
         destination: destination,
         name: _backupName(autoBackupPrefix),
         onCompress: onCompress ?? (_) {},
@@ -184,8 +194,7 @@ class BackupRestoreUtils {
     await _recordBackup(automatic: true);
 
     try {
-      await _pruneAutoBackups(destination.store,
-          ConfigProvider.instance.get(Settings.autoBackupMaxCount));
+      await pruneAutoBackups(destination.store, keep, uploaded);
     } catch (error, stackTrace) {
       _logger.severe('Pruning old backups failed', error, stackTrace);
     }
@@ -275,18 +284,43 @@ class BackupRestoreUtils {
     return success ? AutoBackupOutcome.succeeded : AutoBackupOutcome.failed;
   }
 
-  static Future<void> _pruneAutoBackups(FileStore destination, int keep) async {
+  static Future<void> pruneAutoBackups(
+      FileStore destination, int keep, String uploaded) async {
     if (keep <= 0) return;
-    final backups = (await destination.list())
-        .where((name) =>
-            name.startsWith(autoBackupPrefix) &&
-            (name.endsWith('.zip') || name.endsWith('.zip.enc')))
-        .toList()
-      ..sort();
-    if (backups.length <= keep) return;
-
-    for (final name in backups.take(backups.length - keep)) {
-      await destination.delete(name);
+    final managed = RegExp(
+        r'^daily_you_auto_backup_(?:latest|\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3,6})\.zip(?:\.enc)?$');
+    final files = (await destination.list()).where(managed.hasMatch).toList();
+    if (!files.remove(uploaded) ||
+        (await destination.size(uploaded) ?? 0) <= 0) {
+      throw StateError(
+          'Cannot verify uploaded backup; keeping previous backups');
+    }
+    final suffix = uploaded.endsWith('.enc') ? '.zip.enc' : '.zip';
+    final latest = '${autoBackupPrefix}latest$suffix';
+    if (keep == 1) {
+      // Never truncate the last working archive while transferring its replacement.
+      if (files.remove(latest)) {
+        final previous = _backupName(autoBackupPrefix) +
+            (suffix.endsWith('.enc') ? '.enc' : '');
+        if (await destination.exists(previous) ||
+            !await destination.rename(latest, previous)) {
+          throw StateError('Cannot rotate previous backup');
+        }
+        files.add(previous);
+      }
+      if (!await destination.rename(uploaded, latest) ||
+          (await destination.size(latest) ?? 0) <= 0) {
+        throw StateError(
+            'Cannot verify replacement backup; keeping previous backups');
+      }
+    }
+    files.sort((a, b) =>
+        a.replaceFirst('latest', '').compareTo(b.replaceFirst('latest', '')));
+    for (final name
+        in files.take((files.length + 1 - keep).clamp(0, files.length))) {
+      if (!await destination.delete(name)) {
+        throw StateError('Cannot prune $name');
+      }
     }
   }
 
@@ -467,12 +501,14 @@ class BackupRestoreUtils {
               LocalFileStore(
                   await AttachmentStorage.instance.getInternalFolder(type)))));
     }
-    final restoredSongs = LocalFileStore(join(restoreFolder.path, 'SongCovers'));
+    final restoredSongs =
+        LocalFileStore(join(restoreFolder.path, 'SongCovers'));
     if (await restoredSongs.isAvailable()) {
       failedFiles.addAll(await restoreAttachmentFiles(restoredSongs,
           LocalFileStore(await SongStorage.instance.getInternalFolder())));
     }
-    await AttachmentStorage.instance.migrateLegacyVideoFiles(restoreFolder: restoreFolder.path);
+    await AttachmentStorage.instance
+        .migrateLegacyVideoFiles(restoreFolder: restoreFolder.path);
     if (AttachmentStorage.instance.usingExternalLocation()) {
       await AttachmentStorage.instance
           .syncAttachmentFolders(failedFiles.isEmpty);

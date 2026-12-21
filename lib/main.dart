@@ -27,12 +27,15 @@ import 'package:daily_you/providers/stats_layout_provider.dart';
 import 'package:daily_you/providers/tags_provider.dart';
 import 'package:daily_you/utils/screen_protection.dart';
 import 'package:daily_you/providers/templates_provider.dart';
+import 'package:daily_you/providers/today_provider.dart';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/widgets/morphing_burst.dart';
 import 'package:daily_you/time_manager.dart';
 import 'package:daily_you/utils/auto_backup_schedule.dart';
 import 'package:daily_you/utils/backup_restore_utils.dart';
 import 'package:daily_you/utils/logging.dart';
 import 'package:performance_hint/performance_hint.dart';
+import 'package:record_mood/record_mood.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:daily_you/l10n/generated/app_localizations.dart';
@@ -127,7 +130,7 @@ void onThisDayCallbackDispatcher() async {
   final ready = await _openDatabaseForAlarm();
 
   if (ready) {
-    final now = DateTime.now();
+    final now = WallClock.now();
     final isJalali = TimeManager.isJalaliCalendarFromPlatform();
     final hasOnThisDayEntries = EntriesProvider.instance.entries.any((e) =>
         TimeManager.isSameCalendarDayOfYear(e.timeCreate, now, isJalali) &&
@@ -163,7 +166,7 @@ void onThisDayCallbackDispatcher() async {
             title: title,
             body: description,
             notificationDetails: NotificationDetails(android: androidDetails),
-            payload: DateTime.now().toIso8601String());
+            payload: WallClock.now().toIso8601String());
       }
     }
 
@@ -187,12 +190,13 @@ void callbackDispatcher() async {
         .map((s) => int.tryParse(s.trim()))
         .whereType<int>()
         .toSet();
-    final todayWeekday = DateTime.now().weekday;
+    final today = WallClock.now();
+    final todayWeekday = today.weekday;
     final isAllowedDay =
         allowedDays.isEmpty || allowedDays.contains(todayWeekday);
 
     if (isAllowedDay &&
-        (EntriesProvider.instance.getEntryForDate(DateTime.now()) == null ||
+        (EntriesProvider.instance.getEntryForDate(today) == null ||
             ConfigProvider.instance.get(Settings.alwaysRemind))) {
       FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
           FlutterLocalNotificationsPlugin();
@@ -209,25 +213,9 @@ void callbackDispatcher() async {
       var title = prefs.getString('dailyReminderTitle');
       var description = prefs.getString('dailyReminderDescription');
 
-      var androidPlatformChannelSpecifics = AndroidNotificationDetails(
-        'daily_you_reminder',
-        title ?? "Log Today!",
-        icon: '@drawable/ic_notification',
-        importance: Importance.defaultImportance,
-        priority: Priority.defaultPriority,
-      );
-
-      var platformChannelSpecifics = NotificationDetails(
-        android: androidPlatformChannelSpecifics,
-      );
-
       if (title != null && description != null) {
-        await flutterLocalNotificationsPlugin.show(
-            id: 0,
-            title: title,
-            body: description,
-            notificationDetails: platformChannelSpecifics,
-            payload: DateTime.now().toIso8601String());
+        await RecordMood.instance.showReminder(
+            title: title, body: description, smallIconName: 'ic_notification');
       }
     }
     AppDatabase.instance.close();
@@ -243,6 +231,7 @@ void main() async {
   }
   databaseFactory = databaseFactoryFfi;
   WidgetsFlutterBinding.ensureInitialized();
+  WidgetsBinding.instance.addObserver(TodayProvider.instance);
   VideoPlayerMediaKit.ensureInitialized(linux: true, windows: true);
   JustAudioMediaKit.ensureInitialized(linux: true, windows: true);
 
@@ -315,13 +304,16 @@ void main() async {
     ),
     ChangeNotifierProvider<ConfigProvider>(
       create: (_) => ConfigProvider.instance,
+    ),
+    ChangeNotifierProvider<TodayProvider>(
+      create: (_) => TodayProvider.instance,
     )
   ], builder: (context, child) => const MainApp()));
 }
 
 Future<void> setAlarm({bool firstSet = false}) async {
-  DateTime referenceTime = TimeManager.startOfDay(DateTime.now());
-  Duration currentTime = DateTime.now().difference(referenceTime);
+  DateTime referenceTime = TimeManager.startOfDay(WallClock.now());
+  Duration currentTime = WallClock.now().difference(referenceTime);
 
   Duration reminderTime;
   if (ConfigProvider.instance.get(Settings.setReminderTime)) {
@@ -360,7 +352,7 @@ Future<void> setAlarm({bool firstSet = false}) async {
     }
   }
 
-  DateTime reminderDateTime = DateTime.now().add(reminderTime - currentTime);
+  DateTime reminderDateTime = WallClock.now().add(reminderTime - currentTime);
 
   bool exact = await NotificationManager.instance.canScheduleExactAlarms();
   await AndroidAlarmManager.oneShotAt(reminderDateTime, 0, callbackDispatcher,
@@ -368,8 +360,8 @@ Future<void> setAlarm({bool firstSet = false}) async {
 }
 
 Future<void> setOnThisDayAlarm({bool firstSet = false}) async {
-  DateTime referenceTime = TimeManager.startOfDay(DateTime.now());
-  Duration currentTime = DateTime.now().difference(referenceTime);
+  DateTime referenceTime = TimeManager.startOfDay(WallClock.now());
+  Duration currentTime = WallClock.now().difference(referenceTime);
 
   int hour = ConfigProvider.instance.get(Settings.onThisDayNotificationHour);
   int minute =
@@ -382,7 +374,7 @@ Future<void> setOnThisDayAlarm({bool firstSet = false}) async {
     reminderTime += const Duration(days: 1);
   }
 
-  DateTime reminderDateTime = DateTime.now().add(reminderTime - currentTime);
+  DateTime reminderDateTime = WallClock.now().add(reminderTime - currentTime);
   bool exact = await NotificationManager.instance.canScheduleExactAlarms();
   await AndroidAlarmManager.oneShotAt(
       reminderDateTime, 1, onThisDayCallbackDispatcher,
@@ -458,6 +450,7 @@ ThemeData _buildTheme(ColorScheme colorScheme,
     {Color? scaffoldBackgroundColor}) {
   return ThemeData(
     useMaterial3: true,
+    fontFamily: Platform.isAndroid ? 'sans-serif' : null,
     materialTapTargetSize: MaterialTapTargetSize.padded,
     colorScheme: colorScheme,
     iconTheme: IconThemeData(color: colorScheme.onSurfaceVariant),

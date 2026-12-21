@@ -1,4 +1,5 @@
 // Behavior based on DenserMeerkat/June (GPL-3.0)
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/database/app_database.dart';
 import 'package:daily_you/database/spaces_dao.dart';
 import 'package:daily_you/models/entry.dart';
@@ -79,7 +80,7 @@ class SpacesProvider with ChangeNotifier {
     final existing = _spaces.where((s) => s.name.toLowerCase() == clean.toLowerCase()).firstOrNull;
     if (existing != null) return existing;
 
-    final now = DateTime.now();
+    final now = WallClock.now();
     final newSpace = Space(
       name: clean,
       isDefault: false,

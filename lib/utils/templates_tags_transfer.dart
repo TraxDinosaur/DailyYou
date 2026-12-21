@@ -13,6 +13,7 @@ import 'package:daily_you/providers/tags_provider.dart';
 import 'package:daily_you/providers/templates_provider.dart';
 import 'package:daily_you/storage/storage_picker.dart';
 import 'package:daily_you/utils/operation_outcome.dart';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:share_plus/share_plus.dart';
 
 const String _tagsFileType = "daily_you_tags";
@@ -51,6 +52,7 @@ class TemplatesTagsTransfer {
       "icon": tag.icon,
       "iconType": tag.iconType.name,
       "color": tag.color,
+      if (tag.shape != TagShape.pill) "shape": tag.shape.name,
       "categoryId":
           tag.categoryId != null ? categoryIdByDbId[tag.categoryId] : null,
     };
@@ -217,8 +219,8 @@ class TemplatesTagsTransfer {
           icon: icon,
           iconType: TagIconType.values.byName(iconType),
           color: color,
-          timeCreate: DateTime.now(),
-          timeModified: DateTime.now(),
+          timeCreate: WallClock.now(),
+          timeModified: WallClock.now(),
         ));
         categoryRealIdByFileId[fileId] = created.id!;
         categoryIdByIdentity[identity] = created.id!;
@@ -254,9 +256,10 @@ class TemplatesTagsTransfer {
           iconType: TagIconType.values.byName(iconType),
           name: name,
           tagType: TagType.values.byName(tagJson['tagType'] as String),
+          shape: TagShape.parse(tagJson['shape']),
           color: color,
-          timeCreate: DateTime.now(),
-          timeModified: DateTime.now(),
+          timeCreate: WallClock.now(),
+          timeModified: WallClock.now(),
         ));
         final createdId = TagsProvider.instance.tags.last.id!;
         tagRealIdByFileId[fileId] = createdId;
@@ -270,8 +273,8 @@ class TemplatesTagsTransfer {
         final created = await TemplatesProvider.instance.add(Template(
           name: templateJson['name'] as String,
           text: templateJson['text'] as String?,
-          timeCreate: DateTime.now(),
-          timeModified: DateTime.now(),
+          timeCreate: WallClock.now(),
+          timeModified: WallClock.now(),
         ));
         final tagFileIds = (templateJson['tagIds'] as List? ?? []).cast<int>();
         final tagIds = tagFileIds

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'dart:io';
 
 import 'package:daily_you/config_provider.dart';
@@ -238,7 +239,7 @@ class ImageStorage {
 
   Future<String?> create(String? imageName, Uint8List bytes,
       {DateTime? currTime, bool skipExternalUpload = false}) async {
-    currTime ??= DateTime.now();
+    currTime ??= WallClock.now();
 
     final internal = await internalStore();
 

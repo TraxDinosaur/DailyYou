@@ -7,6 +7,19 @@ import 'package:daily_you/utils/gallery_date_range.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('search presets include today and respect calendar boundaries', () {
+    final now = DateTime(2026, 1, 2, 18);
+    CustomRangeSelection range(DatePreset p) => p.range(now, isJalali: false);
+    expect(range(DatePreset.lastWeek).start, DateTime(2025, 12, 27));
+    expect(range(DatePreset.last30Days).start, DateTime(2025, 12, 4));
+    expect(range(DatePreset.thisMonth).end, DateTime(2026, 1, 2));
+    expect(range(DatePreset.thisYear).start, DateTime(2026));
+    expect(range(DatePreset.lastYear).end, DateTime(2025, 12, 31));
+    expect(
+        DatePreset.thisMonth.range(DateTime(2026, 3, 23), isJalali: true).start,
+        DateTime(2026, 3, 21));
+  });
+
   group('calendarYearsOf', () {
     final dates = [
       DateTime(2024, 5, 1),

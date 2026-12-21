@@ -8,6 +8,7 @@ import 'package:daily_you/models/template.dart';
 import 'package:daily_you/providers/tags_provider.dart';
 import 'package:daily_you/providers/templates_provider.dart';
 import 'package:daily_you/utils/text_editing.dart';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/widgets/app_dialog.dart';
 import 'package:daily_you/widgets/delete_confirm_dialog.dart';
 import 'package:daily_you/widgets/editor_action_bar.dart';
@@ -78,19 +79,18 @@ class _EditTemplateState extends State<EditTemplate> {
   }
 
   Future<void> _saveTemplate() async {
+    final name = _nameController.text.trim();
     final int templateId;
     if (widget.template == null) {
       final created = await TemplatesProvider.instance.add(Template(
-          name: _nameController.text,
+          name: name,
           text: templateText,
-          timeCreate: DateTime.now(),
-          timeModified: DateTime.now()));
+          timeCreate: WallClock.now(),
+          timeModified: WallClock.now()));
       templateId = created.id!;
     } else {
-      final updated = widget.template!.copy(
-          name: _nameController.text,
-          text: templateText,
-          timeModified: DateTime.now());
+      final updated = widget.template!
+          .copy(name: name, text: templateText, timeModified: WallClock.now());
       await TemplatesProvider.instance.update(updated);
       templateId = updated.id!;
     }
@@ -172,11 +172,12 @@ class _EditTemplateState extends State<EditTemplate> {
   }
 
   Widget saveButton() {
-    return IconButton(
-      icon: const Icon(Icons.check),
-      onPressed: () async {
-        await _saveTemplate();
-      },
+    return ListenableBuilder(
+      listenable: _nameController,
+      builder: (context, _) => IconButton(
+        icon: const Icon(Icons.check),
+        onPressed: _nameController.text.trim().isEmpty ? null : _saveTemplate,
+      ),
     );
   }
 

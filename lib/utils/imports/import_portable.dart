@@ -179,20 +179,7 @@ ImportedEntry _entry(Map<String, dynamic> row, PortableFormat format,
     final title = content['title'];
     if (title is String && title.isNotEmpty) text = '# $title\n\n$text';
   }
-  final place = row[dayOne ? 'location' : 'place'];
-  EntryLocation? location;
-  if (place is Map) {
-    final lat = place['latitude'];
-    final lon = place['longitude'];
-    if (lat is num && lon is num && lat.abs() <= 90 && lon.abs() <= 180) {
-      location = EntryLocation(
-          entryId: -1,
-          latitude: lat.toDouble(),
-          longitude: lon.toDouble(),
-          placeName: place['placeName'] as String? ?? place['name'] as String?,
-          timeCreate: date);
-    }
-  }
+  final location = importedLocation(row[dayOne ? 'location' : 'place'], date);
   return ImportedEntry(
       Entry(
           text: text.trim(), timeCreate: date, timeModified: updated.toLocal()),
@@ -202,4 +189,25 @@ ImportedEntry _entry(Map<String, dynamic> row, PortableFormat format,
       ],
       attachments: attachments,
       location: location);
+}
+
+EntryLocation? importedLocation(Object? place, DateTime date) {
+  if (place is! Map) return null;
+  final lat = place['latitude'];
+  final lon = place['longitude'];
+  if (lat is! num ||
+      lon is! num ||
+      !lat.isFinite ||
+      !lon.isFinite ||
+      lat.abs() > 90 ||
+      lon.abs() > 180) {
+    return null;
+  }
+  final name = place['placeName'] ?? place['name'];
+  return EntryLocation(
+      entryId: -1,
+      latitude: lat.toDouble(),
+      longitude: lon.toDouble(),
+      placeName: name is String ? name : null,
+      timeCreate: date);
 }

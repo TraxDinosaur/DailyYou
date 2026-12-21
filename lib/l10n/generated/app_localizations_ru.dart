@@ -12,10 +12,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appTitle => 'Daily You';
 
   @override
-  String get dailyReminderTitle => 'Напиши про день!';
+  String get dailyReminderTitle => 'Напиши про сегодняшний день!';
 
   @override
-  String get dailyReminderDescription => 'Заполни свой дневник сегодня…';
+  String get dailyReminderDescription => 'Заполнить свою ежедневную запись…';
 
   @override
   String get actionTakePhoto => 'Сделать фото';
@@ -42,7 +42,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionOtherDay => 'Другой день';
 
   @override
-  String get pageHomeTitle => 'Дом';
+  String get pageHomeTitle => 'Домашняя';
 
   @override
   String get jumpToMonthTitle => 'Выбрать месяц';
@@ -156,10 +156,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sortDateTitle => 'Дата';
 
   @override
-  String get sortOrderAscendingTitle => 'В порядке возрастания';
+  String get sortOrderAscendingTitle => 'По возрастанию';
 
   @override
-  String get sortOrderDescendingTitle => 'Убывание';
+  String get sortOrderDescendingTitle => 'По убыванию';
 
   @override
   String get pageStatisticsTitle => 'Статистика';
@@ -181,26 +181,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String chartSummaryTitle(Object tag) {
-    return '$tag Сводка';
+    return '$tag: сводка';
   }
 
   @override
   String chartByDayTitle(Object tag) {
-    return '$tag По дням';
+    return '$tag по дням';
   }
 
   @override
   String chartOverTimeTitle(Object tag) {
-    return '$tag С течением времени';
+    return '$tag с течением времени';
   }
 
   @override
   String chartInfluencesTitle(Object tag) {
-    return 'Influences $tag';
+    return 'Влияния $tag';
   }
 
   @override
-  String get chartGroupingLabel => 'Сгруппировать по';
+  String get chartGroupingLabel => 'Группировка';
 
   @override
   String get chartGroupingDay => 'День';
@@ -301,16 +301,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get statsLongestStreakTitle => 'Longest Streak';
+  String get statsLongestStreakTitle => 'Дней подряд';
 
   @override
-  String get statsWritingTitle => 'Writing';
+  String get statsWritingTitle => 'Информация о письме';
 
   @override
-  String get statsWordsPerLogTitle => 'Words per Log';
+  String get statsWordsPerLogTitle => 'Слов за запись';
 
   @override
-  String get statsLongestLogTitle => 'Longest Log';
+  String get statsLongestLogTitle => 'Самая длинная запись';
 
   @override
   String statsMostActiveTitle(int count) {
@@ -342,22 +342,22 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get statsAverageTitle => 'Average';
+  String get statsAverageTitle => 'Средний';
 
   @override
-  String get statsHighestTitle => 'Highest';
+  String get statsHighestTitle => 'Самый высокий';
 
   @override
-  String get statsLowestTitle => 'Lowest';
+  String get statsLowestTitle => 'Самый низкий';
 
   @override
-  String get statsDaysLoggedTitle => 'Days Logged';
+  String get statsDaysLoggedTitle => 'Дней с записью';
 
   @override
-  String get statsOfDaysLabel => 'of Days';
+  String get statsOfDaysLabel => 'Дней';
 
   @override
-  String get statsCustomizeTitle => 'Customize';
+  String get statsCustomizeTitle => 'Изменить';
 
   @override
   String get errorExternalStorageAccessTitle =>
@@ -399,6 +399,48 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get titleHint => 'Название…';
+
+  @override
+  String get tagPill => 'Pill';
+
+  @override
+  String get tagRounded => 'Rounded';
+
+  @override
+  String get tagSquare => 'Square';
+
+  @override
+  String get binTitle => 'Recently deleted';
+
+  @override
+  String get binRetention => 'Keep newly deleted logs';
+
+  @override
+  String get binOff => 'Off (delete permanently)';
+
+  @override
+  String binDaysLabel(int days) {
+    return '$days days';
+  }
+
+  @override
+  String moveToBin(int days) {
+    return 'Move to Recently deleted for $days days? Logs and attachments remain in backups. WebDAV deletion waits until permanent removal.';
+  }
+
+  @override
+  String get deleteForeverPrompt =>
+      'Permanently delete this log and its attachments? This cannot be undone.';
+
+  @override
+  String get releaseChecks => 'Check for updates on startup';
+
+  @override
+  String get releaseChecksHint =>
+      'Contacts GitHub at most once a day when network access is enabled.';
+
+  @override
+  String get releaseAvailable => 'Update available';
 
   @override
   String get deleteLogTitle => 'Удалить запись';
@@ -482,19 +524,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moodIconPrompt => 'Введите значок (емодзи)';
 
   @override
-  String get moodVeryUnpleasant => 'Very Unpleasant';
+  String get moodVeryUnpleasant => 'Очень неприятный';
 
   @override
-  String get moodUnpleasant => 'Unpleasant';
+  String get moodUnpleasant => 'Неприятный';
 
   @override
-  String get moodNeutral => 'Neutral';
+  String get moodNeutral => 'Средний';
 
   @override
-  String get moodPleasant => 'Pleasant';
+  String get moodPleasant => 'Приятный';
 
   @override
-  String get moodVeryPleasant => 'Very Pleasant';
+  String get moodVeryPleasant => 'Очень приятный';
 
   @override
   String get settingsFlashbacksViewLayout => 'Отображение флеш-беков';
@@ -549,6 +591,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsFixedReminderTimeDescription =>
       'Выберите фиксированное время напоминания';
+
+  @override
+  String get settingsExactAlarmsTitle => 'Разрешить точные напоминания?';
+
+  @override
+  String get settingsExactAlarmsDescription =>
+      'Напоминания могут быть задерженны на несколько минут если не разрешить точные напоминания.';
 
   @override
   String get settingsAlwaysSendReminderTitle => 'Всегда напоминать';
@@ -736,7 +785,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noTagsFilterLabel => 'Нет тегов';
 
   @override
-  String get clearFilter => 'Clear';
+  String get clearFilter => 'Отчистить';
 
   @override
   String showLogsCount(num count) {
@@ -750,19 +799,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get filterPillAttachments => 'Attachments';
+  String get filterPillAttachments => 'Вложения';
 
   @override
-  String get filterPillKeywords => 'Keywords';
+  String get filterPillKeywords => 'Ключевые слова';
 
   @override
-  String get noMoodFilterLabel => 'No Mood';
+  String get noMoodFilterLabel => 'Без настроения';
 
   @override
-  String get noAttachmentsFilterLabel => 'No Attachments';
+  String get noAttachmentsFilterLabel => 'Без вложений';
 
   @override
-  String get noTextFilterLabel => 'No Text';
+  String get noTextFilterLabel => 'Без текста';
 
   @override
   String partialMatchCount(num count) {
@@ -787,6 +836,20 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String dateFilterLastDays(int count) {
+    return 'Last $count days';
+  }
+
+  @override
+  String get dateFilterThisMonth => 'This month';
+
+  @override
+  String get dateFilterThisYear => 'This year';
+
+  @override
+  String get dateFilterLastYear => 'Last year';
+
+  @override
   String dateFilterLastMonths(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -798,19 +861,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get dateFilterCustomRange => 'Custom range';
+  String get dateFilterCustomRange => 'Выбрать диапазон';
 
   @override
-  String get keywordFilterHint => 'Add a keyword…';
+  String get keywordFilterHint => 'Добавьте ключевое слово…';
 
   @override
-  String get keywordFilterMatchAll => 'All keywords';
+  String get keywordFilterMatchAll => 'Все ключевые слова';
 
   @override
-  String get keywordFilterMatchAny => 'Any keyword';
+  String get keywordFilterMatchAny => 'Любое ключевое слово';
 
   @override
-  String get keywordFilterMatchCase => 'Match case';
+  String get keywordFilterMatchCase => 'Соответствие регистру';
 
   @override
   String keywordCount(num count) {
@@ -832,7 +895,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get addTagsTitle => 'Добавить теги';
 
   @override
-  String get addTagsSearchHint => 'Поиск тегов..';
+  String get addTagsSearchHint => 'Поиск тегов…';
 
   @override
   String get tagPickerSortManualLabel => 'Ручной заказ';
@@ -844,65 +907,65 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tagFavoriteName => 'Закладки';
 
   @override
-  String get tagEnergyName => 'Energy';
+  String get tagEnergyName => 'Энергия';
 
   @override
-  String get tagCategoryPeopleName => 'People';
+  String get tagCategoryPeopleName => 'Люди';
 
   @override
-  String get tagCategoryActivitiesName => 'Activities';
+  String get tagCategoryActivitiesName => 'Занятия';
 
   @override
-  String get tagExerciseName => 'Exercise';
+  String get tagExerciseName => 'Упражнения';
 
   @override
-  String get tagSocializingName => 'Socializing';
+  String get tagSocializingName => 'Общение';
 
   @override
-  String get tagHobbyName => 'Hobby';
+  String get tagHobbyName => 'Хобби';
 
   @override
-  String get tagEntertainmentName => 'Entertainment';
+  String get tagEntertainmentName => 'Развлечение';
 
   @override
   String get tagDiningName => 'Dining';
 
   @override
-  String get tagChoresName => 'Chores';
+  String get tagChoresName => 'Дела по дому';
 
   @override
-  String get tagCategoryEmotionsName => 'Emotions';
+  String get tagCategoryEmotionsName => 'Эмоции';
 
   @override
-  String get tagExcitedName => 'Excited';
+  String get tagExcitedName => 'В восторге';
 
   @override
-  String get tagGratefulName => 'Grateful';
+  String get tagGratefulName => 'Благодарен';
 
   @override
-  String get tagCalmName => 'Calm';
+  String get tagCalmName => 'Спокоен';
 
   @override
-  String get tagTiredName => 'Tired';
+  String get tagTiredName => 'Уставший(ая)';
 
   @override
-  String get tagAnxiousName => 'Anxious';
+  String get tagAnxiousName => 'Беспокоюсь';
 
   @override
-  String get tagAnnoyedName => 'Annoyed';
+  String get tagAnnoyedName => 'Раздраженн(ена)';
 
   @override
   String get welcomeLogBodyText =>
-      '## Welcome to Daily You\n\n> Every day is worth remembering, capture it!\n\n**Daily You** is free, [open source](https://github.com/Demizo/Daily_You), and community supported. Built around the belief that your diary should be yours, not a product:\n\n- No ads\n- No locked features\n- No tracking or data collection\n\nWhether you\'re journaling, reflecting, or just noting what made you smile, **Daily You** gives you a private space that\'s _truly your own_.';
+      '## Добро пожаловать в Daily You\n\n> каждый день полон новых приключений, запомните их!\n\n**Daily You** ничего не стоит, [имеет открытую кодовую базу](https://github.com/Demizo/Daily_You), и поддержен сообществом. Построен вокруг веры что дневник должен быть вашим, и не является продуктом:\n\n- Без реклам\n- Без заблокированных функций\n- Без слежки или сбора данных пользователя\n\nНе важно ведёти вы журнал, размышляете, или просто пишете почему вы улыбнулись, **Daily You** даёт вам частное место которое _по настоящему ваше_.';
 
   @override
-  String get settingsStorageTitle => 'Хранилище';
+  String get settingsStorageTitle => 'Хранилище и синхронизация';
 
   @override
   String get settingsImageQuality => 'Качество изображения';
 
   @override
-  String get settingsMediaQualityTitle => 'Media Quality';
+  String get settingsMediaQualityTitle => 'Качество медиафайлов';
 
   @override
   String get imageQualityHigh => 'Высокое';
@@ -926,17 +989,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsImageFolder => 'Папка для картинок';
 
   @override
-  String get settingsExternalSyncTitle => 'Sync with External Location';
+  String get settingsExternalSyncTitle => 'Синхронизировать с другой папкой';
 
   @override
-  String get chooseFolderHint => 'Choose a folder';
+  String get chooseFolderHint => 'Выберете папку';
 
   @override
   String get warningTitle => 'Внимание';
 
   @override
   String get logFolderWarningDescription =>
-      'Если выбранная папка уже содержит файл \'daily_you.db\', существующие записи будут перезаписаны!';
+      'Выбранная папка уже содержит файл \'daily_you.db\', существующие записи будут перезаписаны!';
 
   @override
   String get errorTitle => 'Ошибка';
@@ -951,7 +1014,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get syncErrorDescription =>
-      'Failed to sync with the external location!';
+      'Синхронизация с выбранной папкой не успешна';
 
   @override
   String get backupErrorDescription => 'Не удалось создать резервную копию!';
@@ -974,41 +1037,44 @@ class AppLocalizationsRu extends AppLocalizations {
       'Откат к резервной копии перезапишет существующие данные!';
 
   @override
-  String get settingsBackupPasswordProtect => 'Password Protect Backups';
+  String get settingsBackupPasswordProtect =>
+      'Защитить резервную копию паролем';
 
   @override
-  String get backupEncryptedTitle => 'Encrypted Backup';
+  String get backupEncryptedTitle => 'Зашифрованная резервная запись';
 
   @override
-  String get backupEncryptedContent => 'This backup is password protected.';
+  String get backupEncryptedContent => 'Резервная запись защищена паролем.';
 
   @override
-  String get settingsAutoBackup => 'Automatic Backups';
+  String get settingsAutoBackup => 'Автоматическое создание резервной копии';
 
   @override
-  String get settingsAutoBackupLocation => 'Backup Location';
+  String get settingsAutoBackupLocation => 'Локация резервной копии';
 
   @override
-  String get settingsAutoBackupInterval => 'Backup Interval';
+  String get settingsAutoBackupInterval => 'Частота создания резервной копии';
 
   @override
-  String get settingsAutoBackupIntervalDaily => 'Daily';
+  String get settingsAutoBackupIntervalDaily => 'Каждый день';
 
   @override
-  String get settingsAutoBackupIntervalWeekly => 'Weekly';
+  String get settingsAutoBackupIntervalWeekly => 'Каждую неделю';
 
   @override
-  String get settingsAutoBackupIntervalMonthly => 'Monthly';
+  String get settingsAutoBackupIntervalMonthly => 'Каждый месяц';
 
   @override
-  String get settingsAutoBackupMaxCount => 'Backups To Keep';
+  String get settingsAutoBackupMaxCount =>
+      'Резервные копии, которые следует сохранить';
 
   @override
-  String get settingsAutoBackupRequireCharging => 'Only While Charging';
+  String get settingsAutoBackupRequireCharging =>
+      'Только во время зарядки девйса';
 
   @override
   String settingsBackupLast(Object time) {
-    return 'Last backup $time';
+    return 'Время создания последней резервной копии $time';
   }
 
   @override
@@ -1112,6 +1178,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get formatDaylio => 'Daylio';
 
   @override
+  String get formatDayOne => 'Day One';
+
+  @override
   String get formatDiarium => 'Diarium';
 
   @override
@@ -1187,6 +1256,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSecurityPasswordsDoNotMatch => 'Пароли не совпадают';
 
   @override
+  String get settingsSecurityPasswordWarning =>
+      'If you forget it, you won\'t be able to open Daily You.';
+
+  @override
   String get requiredPrompt => 'При входе требуется пароль';
 
   @override
@@ -1218,6 +1291,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsConsiderSupporting => 'подумайте о поддержке проекта';
+
+  @override
+  String get supportBannerOpenSourceTitle => 'Daily You is open-source';
+
+  @override
+  String get supportBannerFeedbackPrompt => 'Share your feedback';
 
   @override
   String get imagesTitle => 'Изображения';
@@ -1304,6 +1383,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get removeTagsTitle => 'Remove Tags';
+
+  @override
+  String get discardChangesTitle => 'Discard changes?';
+
+  @override
+  String get discardChangesDescription => 'Your changes will be lost.';
 
   @override
   String get applyButtonLabel => 'Apply';
@@ -1470,4 +1555,60 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chooseMoodEmoji => 'Choose emoji';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get onboardingFinish => 'Start journaling';
+
+  @override
+  String get onboardingImportTitle => 'Coming from another app?';
+
+  @override
+  String get onboardingImportDescription =>
+      'Bring your existing logs, or start fresh.';
+
+  @override
+  String get onboardingStorageNote => 'You can change these later in Settings.';
+
+  @override
+  String get onboardingWelcomeTitle => 'Welcome to Daily You';
+
+  @override
+  String get onboardingWelcomeDescription => 'Every day is worth remembering.';
+
+  @override
+  String get onboardingRemindersTitle => 'Make it a habit';
+
+  @override
+  String get onboardingStorageTitle => 'Keep your logs safe';
+
+  @override
+  String get onboardingRestore => 'Restore from a backup';
+
+  @override
+  String get onboardingMoodsCustomize => 'Customize moods';
+
+  @override
+  String get onboardingRemindersDescription =>
+      'Set random or scheduled reminders to capture your day.';
+
+  @override
+  String get permissionDeniedTitle => 'Permission needed';
+
+  @override
+  String get settingsAutoBackupNotificationsRequired =>
+      'Automatic backups need the notification permission so they can run in the background.';
+
+  @override
+  String get settingsRemindersNotificationsRequired =>
+      'Reminders need the notification permission.';
+
+  @override
+  String get storagePermissionDenied =>
+      'Choosing a folder needs the storage permission.';
 }

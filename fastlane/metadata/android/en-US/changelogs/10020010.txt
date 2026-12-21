@@ -1,0 +1,1 @@
+Mood widget and reminder actions, indexed search and date presets, yearly activity grid, customizable tag shapes and wide-screen journal browsing. Optional deleted-log recovery, improved automatic backups and opt-in release checks. Back up before upgrading to database schema 11.

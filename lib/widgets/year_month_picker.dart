@@ -5,6 +5,7 @@
 import 'dart:math' as math;
 
 import 'package:daily_you/time_manager.dart';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/utils/year_month_range.dart';
 import 'package:daily_you/widgets/app_dialog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,7 @@ import 'package:intl/intl.dart';
 Future<DateTime?> showYearMonthPicker(
   BuildContext context, {
   DateTime? initialDate,
+  Iterable<DateTime>? journalDates,
   bool isJalali = false,
 }) {
   final locale = Localizations.localeOf(context).toString();
@@ -21,16 +23,18 @@ Future<DateTime?> showYearMonthPicker(
       (index) => isJalali
           ? TimeManager.jalaliMonthName(index + 1, locale)
           : DateFormat.MMMM(locale).format(DateTime(2000, index + 1)));
+  final now = WallClock.now();
   return showAppDialog<DateTime>(
     context: context,
     builder: (context) => _YearMonthPickerDialog(
       range: YearMonthRange(
         isJalali: isJalali,
         earliestDate: TimeManager.minEntryDate,
-        latestDate: DateTime.now(),
+        latestDate: now,
       ),
       monthNames: monthNames,
-      initialDate: initialDate ?? DateTime.now(),
+      journalDates: journalDates,
+      initialDate: initialDate ?? now,
     ),
   );
 }
@@ -40,11 +44,13 @@ class _YearMonthPickerDialog extends StatefulWidget {
     required this.range,
     required this.monthNames,
     required this.initialDate,
+    required this.journalDates,
   });
 
   final YearMonthRange range;
   final List<String> monthNames;
   final DateTime initialDate;
+  final Iterable<DateTime>? journalDates;
 
   @override
   State<_YearMonthPickerDialog> createState() => _YearMonthPickerDialogState();
@@ -54,6 +60,7 @@ class _YearMonthPickerDialogState extends State<_YearMonthPickerDialog> {
   late int _year;
   late int _month;
   bool _choosingYear = false;
+  final _days = <YearMonth, Set<int>>{};
 
   YearMonthRange get _range => widget.range;
 
@@ -63,6 +70,16 @@ class _YearMonthPickerDialogState extends State<_YearMonthPickerDialog> {
     final initial = _range.clamp(widget.initialDate);
     _year = initial.year;
     _month = initial.month;
+    for (final date in widget.journalDates ?? const <DateTime>[]) {
+      final month = _range.clamp(date);
+      final first = _range.toDate(month.year, month.month);
+      final day = DateTime.utc(date.year, date.month, date.day)
+          .difference(DateTime.utc(first.year, first.month, first.day))
+          .inDays;
+      if (day >= 0 && day < _range.daysIn(month.year, month.month)) {
+        (_days[month] ??= {}).add(day);
+      }
+    }
   }
 
   void _selectYear(int year) {
@@ -87,8 +104,8 @@ class _YearMonthPickerDialogState extends State<_YearMonthPickerDialog> {
     return AlertDialog(
       contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       content: SizedBox(
-        width: 304,
-        height: 296,
+        width: widget.journalDates == null ? 304 : 440,
+        height: widget.journalDates == null ? 296 : 510,
         child: Column(
           children: [
             TextButton.icon(
@@ -118,6 +135,9 @@ class _YearMonthPickerDialogState extends State<_YearMonthPickerDialog> {
                     : _MonthGrid(
                         key: const ValueKey('months'),
                         monthNames: widget.monthNames,
+                        range: widget.journalDates == null ? null : _range,
+                        year: _year,
+                        days: _days,
                         selectedMonth: _month,
                         isEnabled: (month) =>
                             _range.isMonthEnabled(_year, month),
@@ -157,6 +177,9 @@ const _gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
 class _MonthGrid extends StatelessWidget {
   const _MonthGrid({
     super.key,
+    required this.range,
+    required this.days,
+    required this.year,
     required this.monthNames,
     required this.selectedMonth,
     required this.isEnabled,
@@ -165,21 +188,63 @@ class _MonthGrid extends StatelessWidget {
 
   final List<String> monthNames;
   final int selectedMonth;
+  final int year;
+  final YearMonthRange? range;
+  final Map<YearMonth, Set<int>> days;
   final bool Function(int month) isEnabled;
   final ValueChanged<int> onSelected;
 
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
-      gridDelegate: _gridDelegate,
+      gridDelegate: range == null
+          ? _gridDelegate
+          : const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3, mainAxisExtent: 110, crossAxisSpacing: 4),
       itemCount: monthNames.length,
       itemBuilder: (context, index) {
         final month = index + 1;
-        return _GridCell(
+        final cell = _GridCell(
           label: monthNames[index],
           isSelected: month == selectedMonth,
           onTap: isEnabled(month) ? () => onSelected(month) : null,
         );
+        final calendar = range;
+        if (calendar == null) return cell;
+        final active = days[(year: year, month: month)] ?? const <int>{};
+        final first = calendar.toDate(year, month);
+        final offset = (first.weekday -
+                MaterialLocalizations.of(context).firstDayOfWeekIndex) %
+            7;
+        final colors = Theme.of(context).colorScheme;
+        return Column(children: [
+          SizedBox(height: 36, child: cell),
+          Semantics(
+              label:
+                  '${monthNames[index]}: ${active.length}/${calendar.daysIn(year, month)}',
+              child: InkWell(
+                onTap: isEnabled(month) ? () => onSelected(month) : null,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                      width: 70,
+                      child: Wrap(children: [
+                        for (var day = -offset;
+                            day < calendar.daysIn(year, month);
+                            day++)
+                          Container(
+                              width: 8,
+                              height: 8,
+                              margin: const EdgeInsets.all(1),
+                              color: day < 0
+                                  ? null
+                                  : active.contains(day)
+                                      ? colors.primary
+                                      : colors.surfaceContainerHighest),
+                      ])),
+                ),
+              )),
+        ]);
       },
     );
   }

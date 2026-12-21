@@ -1,4 +1,5 @@
 // Behavior based on DenserMeerkat/June (GPL-3.0)
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/l10n/generated/app_localizations.dart';
 import 'package:daily_you/providers/entries_provider.dart';
 import 'package:daily_you/providers/tags_provider.dart';
@@ -44,7 +45,7 @@ class _EntryFilterDialogState extends State<EntryFilterDialog> {
   }
 
   Future<void> _pickDateRange() async {
-    final now = DateTime.now();
+    final now = WallClock.now();
     final initialRange = _startDate != null && _endDate != null
         ? DateTimeRange(start: _startDate!, end: _endDate!)
         : null;

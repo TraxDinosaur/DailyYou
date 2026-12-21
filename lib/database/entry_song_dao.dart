@@ -1,4 +1,5 @@
 // Behavior based on DenserMeerkat/June (GPL-3.0)
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/database/app_database.dart';
 import 'package:daily_you/models/song.dart';
 import 'package:sqflite/sqflite.dart';
@@ -87,7 +88,7 @@ class EntrySongDao {
         templateSongSlotsTable,
         TemplateSongSlot(
           templateId: templateId,
-          timeCreate: DateTime.now(),
+          timeCreate: WallClock.now(),
         ).toJson(),
       );
     }

@@ -1,4 +1,5 @@
 // Behavior based on DenserMeerkat/June (GPL-3.0)
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/database/app_database.dart';
 import 'package:daily_you/database/people_dao.dart';
 import 'package:daily_you/models/entry.dart';
@@ -70,7 +71,7 @@ class PeopleProvider with ChangeNotifier {
         .firstOrNull;
     if (existing != null) return existing;
 
-    final now = DateTime.now();
+    final now = WallClock.now();
     final newPerson = Person(
       name: clean,
       note: note,

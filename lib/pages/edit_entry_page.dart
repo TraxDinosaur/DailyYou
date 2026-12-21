@@ -16,6 +16,8 @@ import 'package:daily_you/providers/entry_songs_provider.dart';
 import 'package:daily_you/models/template.dart';
 import 'package:daily_you/providers/tags_provider.dart';
 import 'package:daily_you/providers/templates_provider.dart';
+import 'package:daily_you/template_renderer.dart';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/utils/song_service.dart';
 import 'package:daily_you/utils/youtube_url_parser.dart';
 import 'package:daily_you/widgets/add_song_dialog.dart';
@@ -60,21 +62,23 @@ import 'package:daily_you/widgets/markdown_preview_controller.dart';
 
 class AddEditEntryPage extends StatefulWidget {
   final Entry? entry;
-  final DateTime? overrideCreateDate;
-  final bool openCamera;
+  final DateTime? createTime;
+  final CameraCapture? initialCapture;
   final List<EntryAttachment> attachments;
   final String? sharedText;
   final int? initialSpaceId;
+  final int? initialMood;
   final List<int>? initialPersonIds;
 
   const AddEditEntryPage({
     super.key,
     this.entry,
-    this.overrideCreateDate,
-    this.openCamera = false,
+    this.createTime,
+    this.initialCapture,
     this.attachments = const <EntryAttachment>[],
     this.sharedText,
     this.initialSpaceId,
+    this.initialMood,
     this.initialPersonIds,
   });
 
@@ -101,7 +105,7 @@ class _AddEditEntryPageState extends State<AddEditEntryPage>
   late List<EntryAttachment> _currentAttachments;
   int _pendingAttachmentCount = 0;
   bool _loadingEntry = true;
-  bool _openedCamera = false;
+  bool _openedInitialCapture = false;
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
   final MarkdownPreviewController _textEditingController =
@@ -117,28 +121,27 @@ class _AddEditEntryPageState extends State<AddEditEntryPage>
 
   Future<void> _initEntry() async {
     String dirtyTrackerBaselineText;
+    int? dirtyTrackerBaselineMood;
     if (widget.entry == null) {
-      var createTime =
-          (TimeManager.isToday(widget.overrideCreateDate ?? DateTime.now()))
-              ? DateTime.now()
-              : (widget.overrideCreateDate ?? DateTime.now());
       var templateText = "";
       final defaultTemplate = TemplatesProvider.instance.getDefaultTemplate();
       final defaultTagIds = <int>[];
       if (defaultTemplate != null) {
-        templateText = defaultTemplate.text ?? "";
+        templateText =
+            TemplateRenderer.populate(context, defaultTemplate.text ?? "");
         defaultTagIds.addAll(TagsProvider.instance
             .getTemplateTagsForTemplate(defaultTemplate.id!)
             .map((templateTag) => templateTag.tagId));
       }
       dirtyTrackerBaselineText = templateText;
+      dirtyTrackerBaselineMood = null;
       _tagSource = TagAttachmentSource(
           supportsValues: true, initialTagIds: defaultTagIds);
       _entry = Entry(
         text: AddEditEntryPage.mergeSharedText(templateText, widget.sharedText),
-        mood: null,
-        timeCreate: createTime,
-        timeModified: DateTime.now(),
+        mood: widget.initialMood,
+        timeCreate: widget.createTime!,
+        timeModified: widget.createTime!,
       );
       _newEntry = true;
       _creatingNewEntry = true;
@@ -167,6 +170,7 @@ class _AddEditEntryPageState extends State<AddEditEntryPage>
       _tagSource = TagAttachmentSource.fromEntryTags(
           TagsProvider.instance.getEntryTagsForEntry(id));
       dirtyTrackerBaselineText = _entry.text;
+      dirtyTrackerBaselineMood = _entry.mood;
       if (widget.sharedText != null) {
         _entry = _entry.copy(
           text:
@@ -176,7 +180,7 @@ class _AddEditEntryPageState extends State<AddEditEntryPage>
     }
     _dirtyTracker = EntryDraftDirtyTracker(
       text: dirtyTrackerBaselineText,
-      mood: _entry.mood,
+      mood: dirtyTrackerBaselineMood,
       date: _entry.timeCreate,
       seededTagIds: _tagSource.attachedTagIds.toSet(),
     );
@@ -204,9 +208,10 @@ class _AddEditEntryPageState extends State<AddEditEntryPage>
       });
     }
 
-    if (widget.openCamera && !_openedCamera) {
-      _openedCamera = true;
-      _importAttachments(EntryAttachmentActions.takePhoto());
+    if (widget.initialCapture != null && !_openedInitialCapture) {
+      _openedInitialCapture = true;
+      _importAttachments(
+          EntryAttachmentActions.capture(widget.initialCapture!));
     }
   }
 
@@ -219,7 +224,9 @@ class _AddEditEntryPageState extends State<AddEditEntryPage>
       _currentAttachments.add(attachment.copy());
     }
     _currentSongs = List.empty(growable: true);
-    _initEntry();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _initEntry();
+    });
   }
 
   @override
@@ -286,7 +293,7 @@ class _AddEditEntryPageState extends State<AddEditEntryPage>
                   // Pop view page
                   navigator.pop();
                 }
-                await EntryStore.instance.delete(entryToDelete);
+                await EntryStore.instance.discard([entryToDelete]);
                 await _deleteUnsavedFiles(_currentAttachments);
               },
             ),
@@ -297,7 +304,10 @@ class _AddEditEntryPageState extends State<AddEditEntryPage>
               },
             )
           ],
-          content: Text(AppLocalizations.of(context)!.deleteLogDescription),
+          content: Text(ConfigProvider.instance.get(Settings.binDays) == 0
+              ? AppLocalizations.of(context)!.deleteLogDescription
+              : AppLocalizations.of(context)!
+                  .moveToBin(ConfigProvider.instance.get(Settings.binDays))),
         );
       },
     );
@@ -901,7 +911,7 @@ class _AddEditEntryPageState extends State<AddEditEntryPage>
       context,
       initialDate: entryDate!,
       firstDate: TimeManager.minEntryDate,
-      lastDate: DateTime.now(),
+      lastDate: WallClock.now(),
     );
     if (pickedDate == null) return;
 
@@ -937,7 +947,7 @@ class _AddEditEntryPageState extends State<AddEditEntryPage>
 
     if ((_newEntry || _hasEntryFieldChanges()) &&
         Platform.isAndroid &&
-        TimeManager.isSameDay(DateTime.now(), entryDate!)) {
+        TimeManager.isSameDay(WallClock.now(), entryDate!)) {
       await NotificationManager.instance.dismissReminderNotification();
     }
 
@@ -1019,7 +1029,7 @@ class _AddEditEntryPageState extends State<AddEditEntryPage>
             text: text,
             mood: mood,
             timeCreate: entryDate,
-            timeModified: DateTime.now(),
+            timeModified: WallClock.now(),
           )
         : _entry;
     return EntryDraft(

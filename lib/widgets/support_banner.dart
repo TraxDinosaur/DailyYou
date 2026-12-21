@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Additional terms under GPLv3 section 7 apply; see ADDITIONAL_TERMS.md.
 
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/config_provider.dart';
 import 'package:daily_you/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,12 +26,11 @@ class SupportBanner extends StatelessWidget {
   static bool shouldShowBanner({
     required int entryCount,
     required String? lastDismissedIso,
-    DateTime? now,
+    required DateTime now,
   }) {
     if (entryCount < 30) return false;
 
-    final today = now ?? DateTime.now();
-    final reminderDate = mostRecentReminderDate(today);
+    final reminderDate = mostRecentReminderDate(now);
     if (reminderDate == null) return false;
 
     if (lastDismissedIso == null || lastDismissedIso.isEmpty) return true;
@@ -99,7 +99,7 @@ class SupportBanner extends StatelessWidget {
               onPressed: () async {
                 await configProvider.set(
                   Settings.lastDismissedSupportBannerDate,
-                  DateTime.now().toIso8601String(),
+                  WallClock.now().toIso8601String(),
                 );
               },
             ),

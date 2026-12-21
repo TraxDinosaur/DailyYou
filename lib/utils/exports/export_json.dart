@@ -49,6 +49,7 @@ Future<Map<String, String>> writeJson(
           'icon': tag.icon,
           'iconType': tag.iconType.name,
           'color': tag.color,
+          if (tag.shape.name != 'pill') 'shape': tag.shape.name,
           'sortOrder': tag.sortOrder,
         }
     ],

@@ -6,12 +6,12 @@ enum ImportFormat {
   dailyYouJson,
   daybook,
   daylio,
+  dayOne,
   diarium,
   diaro,
   myBrain,
   oneShot,
   pixels,
   markdown,
-  dayOne,
   storyPad,
 }

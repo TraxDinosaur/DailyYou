@@ -206,6 +206,20 @@
   "@writeSomethingHint": {},
   "titleHint": "Title…",
   "@titleHint": {},
+  "tagPill": "Pill",
+  "tagRounded": "Rounded",
+  "tagSquare": "Square",
+  "binTitle": "Recently deleted",
+  "binRetention": "Keep newly deleted logs",
+  "binOff": "Off (delete permanently)",
+  "binDaysLabel": "{days} days",
+  "@binDaysLabel": {"placeholders":{"days":{"type":"int"}}},
+  "moveToBin": "Move to Recently deleted for {days} days? Logs and attachments remain in backups. WebDAV deletion waits until permanent removal.",
+  "@moveToBin": {"placeholders":{"days":{"type":"int"}}},
+  "deleteForeverPrompt": "Permanently delete this log and its attachments? This cannot be undone.",
+  "releaseChecks": "Check for updates on startup",
+  "releaseChecksHint": "Contacts GitHub at most once a day when network access is enabled.",
+  "releaseAvailable": "Update available",
   "deleteLogTitle": "Delete Log",
   "@deleteLogTitle": {},
   "deleteLogDescription": "Do you want to delete this log?",
@@ -300,6 +314,14 @@
   "@settingsFixedReminderTimeTitle": {},
   "settingsFixedReminderTimeDescription": "Pick a fixed time for the reminder",
   "@settingsFixedReminderTimeDescription": {},
+  "settingsExactAlarmsTitle": "Allow exact alarms?",
+  "@settingsExactAlarmsTitle": {
+    "description": "Title of the dialog asking whether to allow exact alarms for reminders"
+  },
+  "settingsExactAlarmsDescription": "Alarms may be delayed by several minutes unless you allow exact alarms.",
+  "@settingsExactAlarmsDescription": {
+    "description": "Body of the exact alarms dialog explaining that reminders may be delayed without the permission"
+  },
   "settingsAlwaysSendReminderTitle": "Always Send Reminder",
   "@settingsAlwaysSendReminderTitle": {},
   "settingsAlwaysSendReminderDescription": "Send reminder even if a log was already started",
@@ -444,6 +466,11 @@
   "@tagCount": {
     "description": "Number of tags selected in the tag filter"
   },
+  "dateFilterLastDays": "Last {count} days",
+  "@dateFilterLastDays": {"placeholders": {"count": {"type": "int"}}},
+  "dateFilterThisMonth": "This month",
+  "dateFilterThisYear": "This year",
+  "dateFilterLastYear": "Last year",
   "dateFilterLastMonths": "{count, plural, one{Last month} other{Last {count} months}}",
   "@dateFilterLastMonths": {
     "description": "Date filter option covering the most recent months"
@@ -656,6 +683,8 @@
   "@formatDaybook": {},
   "formatDaylio": "Daylio",
   "@formatDaylio": {},
+  "formatDayOne": "Day One",
+  "@formatDayOne": {},
   "formatDiarium": "Diarium",
   "@formatDiarium": {},
   "formatDiaro": "Diaro",
@@ -704,6 +733,10 @@
   "@settingsSecurityIncorrectPassword": {},
   "settingsSecurityPasswordsDoNotMatch": "Passwords do not match",
   "@settingsSecurityPasswordsDoNotMatch": {},
+  "settingsSecurityPasswordWarning": "If you forget it, you won't be able to open Daily You.",
+  "@settingsSecurityPasswordWarning": {
+    "description": "Warning shown above the password fields when setting a password, explaining that a forgotten password locks the user out"
+  },
   "requiredPrompt": "Required",
   "@requiredPrompt": {},
   "settingsSecurityBiometricUnlock": "Biometric Unlock",
@@ -726,6 +759,10 @@
   "@settingsMadeWithLove": {},
   "settingsConsiderSupporting": "consider supporting",
   "@settingsConsiderSupporting": {},
+  "supportBannerOpenSourceTitle": "Daily You is open-source",
+  "@supportBannerOpenSourceTitle": {},
+  "supportBannerFeedbackPrompt": "Share your feedback",
+  "@supportBannerFeedbackPrompt": {},
   "imagesTitle": "Images",
   "@imagesTitle": {},
   "audioTitle": "Audio",
@@ -787,6 +824,14 @@
   "removeTagsTitle": "Remove Tags",
   "@removeTagsTitle": {
     "description": "Title of the dialog for removing tags from the selected logs"
+  },
+  "discardChangesTitle": "Discard changes?",
+  "@discardChangesTitle": {
+    "description": "Title of the dialog confirming whether to discard unsaved changes"
+  },
+  "discardChangesDescription": "Your changes will be lost.",
+  "@discardChangesDescription": {
+    "description": "Body of the discard changes dialog"
   },
   "applyButtonLabel": "Apply",
   "@applyButtonLabel": {
@@ -883,5 +928,22 @@
   "settingsExportPreferences": "Export app settings",
   "settingsRestorePreferences": "Restore app settings",
   "settingsRestorePreferencesConfirm": "Restore appearance and editor preferences? Your journal and security settings stay unchanged.",
-  "chooseMoodEmoji": "Choose emoji"
+  "chooseMoodEmoji": "Choose emoji",
+  "onboardingSkip": "Skip",
+  "onboardingContinue": "Continue",
+  "onboardingFinish": "Start journaling",
+  "onboardingImportTitle": "Coming from another app?",
+  "onboardingImportDescription": "Bring your existing logs, or start fresh.",
+  "onboardingStorageNote": "You can change these later in Settings.",
+  "onboardingWelcomeTitle": "Welcome to Daily You",
+  "onboardingWelcomeDescription": "Every day is worth remembering.",
+  "onboardingRemindersTitle": "Make it a habit",
+  "onboardingStorageTitle": "Keep your logs safe",
+  "onboardingRestore": "Restore from a backup",
+  "onboardingMoodsCustomize": "Customize moods",
+  "onboardingRemindersDescription": "Set random or scheduled reminders to capture your day.",
+  "permissionDeniedTitle": "Permission needed",
+  "settingsAutoBackupNotificationsRequired": "Automatic backups need the notification permission so they can run in the background.",
+  "settingsRemindersNotificationsRequired": "Reminders need the notification permission.",
+  "storagePermissionDenied": "Choosing a folder needs the storage permission."
 }

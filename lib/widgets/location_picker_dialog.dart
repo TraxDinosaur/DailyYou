@@ -1,4 +1,5 @@
 // Behavior based on DenserMeerkat/June (GPL-3.0)
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/models/location.dart';
 import 'package:daily_you/utils/location_service.dart';
 import 'package:daily_you/utils/map_tile_service.dart';
@@ -156,7 +157,8 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
                   latitude: hasValidCoords ? lat : null,
                   longitude: hasValidCoords ? lng : null,
                   placeName: place.isNotEmpty ? place : null,
-                  timeCreate: DateTime.now(),
+                  // Preview only. Save assigns the actual timestamp.
+                  timeCreate: widget.initialLocation?.timeCreate ?? DateTime.utc(1970),
                 ),
                 isEditable: false,
               ),
@@ -305,7 +307,7 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
                 placeName: null,
                 latitude: null,
                 longitude: null,
-                timeCreate: DateTime.now(),
+                timeCreate: WallClock.now(),
               ));
             },
             child: const Text('Clear', style: TextStyle(color: Colors.red)),
@@ -330,7 +332,7 @@ class _LocationPickerDialogState extends State<LocationPickerDialog> {
               placeName: placeStr.isNotEmpty ? placeStr : null,
               latitude: latVal,
               longitude: lngVal,
-              timeCreate: DateTime.now(),
+              timeCreate: WallClock.now(),
             );
             Navigator.of(context).pop(loc);
           },

@@ -1,4 +1,5 @@
 // Behavior based on DenserMeerkat/June (GPL-3.0)
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/models/entry.dart';
 import 'package:daily_you/models/person.dart';
 import 'package:daily_you/models/space.dart';
@@ -133,7 +134,7 @@ class _SpacesAndPeoplePageState extends State<SpacesAndPeoplePage>
       if (renamed != null && renamed.isNotEmpty && mounted) {
         await SpacesProvider.instance.updateSpace(space.copy(
           name: renamed,
-          timeModified: DateTime.now(),
+          timeModified: WallClock.now(),
         ));
       }
     } else if (action == 'delete' && mounted) {
@@ -260,7 +261,7 @@ class _SpacesAndPeoplePageState extends State<SpacesAndPeoplePage>
       if (renamed != null && renamed.isNotEmpty && mounted) {
         await PeopleProvider.instance.updatePerson(person.copy(
           name: renamed,
-          timeModified: DateTime.now(),
+          timeModified: WallClock.now(),
         ));
       }
     } else if (action == 'delete' && mounted) {
@@ -272,13 +273,12 @@ class _SpacesAndPeoplePageState extends State<SpacesAndPeoplePage>
   }
 
   void _createNewEntry(BuildContext context) {
+    final now = WallClock.now();
     if (_currentTab == SpacesPeopleTab.spaces) {
       Navigator.of(context).push(MaterialPageRoute(
         allowSnapshotting: false,
         builder: (context) => AddEditEntryPage(
-          entry: null,
-          openCamera: false,
-          attachments: const [],
+          createTime: now,
           initialSpaceId: _selectedSpaceId,
         ),
       ));
@@ -286,9 +286,7 @@ class _SpacesAndPeoplePageState extends State<SpacesAndPeoplePage>
       Navigator.of(context).push(MaterialPageRoute(
         allowSnapshotting: false,
         builder: (context) => AddEditEntryPage(
-          entry: null,
-          openCamera: false,
-          attachments: const [],
+          createTime: now,
           initialPersonIds: _selectedPersonId != null ? [_selectedPersonId!] : const [],
         ),
       ));

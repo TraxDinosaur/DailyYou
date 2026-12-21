@@ -6,6 +6,7 @@ import 'package:daily_you/models/tag.dart';
 import 'package:daily_you/models/tag_category.dart';
 import 'package:daily_you/models/tag_icon_type.dart';
 import 'package:daily_you/providers/tags_provider.dart';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/widgets/app_dialog.dart';
 import 'package:daily_you/widgets/color_picker_dialog.dart';
 import 'package:daily_you/widgets/connected_button_group.dart';
@@ -36,6 +37,7 @@ class _EditTagState extends State<EditTag> {
   String? _icon;
   TagIconType _iconType = TagIconType.character;
   int? _color;
+  late TagShape _shape = widget.tag?.shape ?? TagShape.pill;
   int? _categoryId;
 
   bool _colorInitialized = false;
@@ -74,13 +76,14 @@ class _EditTagState extends State<EditTag> {
     final name = sanitizeTagName(_nameController.text);
     if (name.isEmpty) return;
 
-    final now = DateTime.now();
+    final now = WallClock.now();
 
     if (widget.tag == null) {
       await TagsProvider.instance.add(Tag(
         name: name,
         color: _color,
         tagType: _tagType,
+        shape: _shape,
         icon: _icon,
         iconType: _iconType,
         categoryId: _categoryId,
@@ -94,6 +97,8 @@ class _EditTagState extends State<EditTag> {
         name: name,
         color: _color,
         tagType: widget.tag!.tagType,
+        shape: _shape,
+        sortOrder: widget.tag!.sortOrder,
         icon: _icon,
         iconType: _iconType,
         categoryId: _categoryId,
@@ -252,7 +257,7 @@ class _EditTagState extends State<EditTag> {
     return Dialog(
       child: SizedBox(
         width: dialogWidth,
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.only(top: 20, bottom: 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -267,6 +272,14 @@ class _EditTagState extends State<EditTag> {
                 padding: contentPadding,
                 child: _buildTopRow(context),
               ),
+              Padding(
+                  padding: contentPadding,
+                  child: ConnectedButtonGroup(
+                    labels: [l10n.tagPill, l10n.tagRounded, l10n.tagSquare],
+                    selectedIndex: _shape.index,
+                    onSelectionChanged: (i) =>
+                        setState(() => _shape = TagShape.values[i]),
+                  )),
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.symmetric(

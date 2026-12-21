@@ -1,5 +1,6 @@
 // Behavior based on DenserMeerkat/June (GPL-3.0)
 import 'dart:convert';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'dart:io';
 
 import 'package:daily_you/models/location.dart';
@@ -56,7 +57,7 @@ class LocationService {
       latitude: lat,
       longitude: lon,
       placeName: placeName,
-      timeCreate: DateTime.now(),
+      timeCreate: WallClock.now(),
     );
   }
 

@@ -7,9 +7,13 @@ import 'package:daily_you/models/entry.dart';
 import 'package:sqflite/sqflite.dart';
 
 class EntryDao {
-  static Future<List<Entry>> getAll() async {
-    final result = await AppDatabase.instance.database!
-        .query(entriesTable, orderBy: '${EntryFields.timeCreate} DESC');
+  static Future<List<Entry>> getAll(
+      {bool inBin = false, int? expiredBy}) async {
+    final result = await AppDatabase.instance.database!.query(entriesTable,
+        where: 'id ${inBin ? '' : 'NOT'} IN (SELECT entry_id FROM entry_bin '
+            '${expiredBy == null ? '' : 'WHERE expires_at <= ?'})',
+        whereArgs: expiredBy == null ? null : [expiredBy],
+        orderBy: '${EntryFields.timeCreate} DESC');
 
     return result.map((json) => Entry.fromJson(json)).toList();
   }

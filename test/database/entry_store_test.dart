@@ -6,6 +6,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:daily_you/database/app_database.dart';
+import 'package:daily_you/config_provider.dart';
+import 'package:daily_you/database/entry_dao.dart';
 import 'package:daily_you/database/entry_store.dart';
 import 'package:daily_you/database/attachment_storage.dart';
 import 'package:daily_you/database/tag_dao.dart';
@@ -22,7 +24,10 @@ import 'package:daily_you/storage/in_memory_file_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../support/config_provider_harness.dart';
+
 void main() {
+  useTemporaryConfig();
   final store = EntryStore.instance;
   final time = DateTime(2025, 6, 2, 9, 30);
 
@@ -119,6 +124,37 @@ void main() {
     expect((await database.query('entries')).single['id'], retained.id);
     expect(await database.query('spaces'), hasLength(1));
     expect(await database.query('people'), hasLength(1));
+  });
+
+  test('v10 upgrade, bin restore and expiry preserve live attachments',
+      () async {
+    final image = await writeImageFile('bin.jpg');
+    final saved = await store.beginDraft().save(
+        (_) => EntryDraft(entry: draftEntry(), tags: [], attachments: [image]));
+    await database.execute('DROP TABLE entry_bin');
+    await database.execute('ALTER TABLE tags DROP COLUMN shape');
+    await AppDatabase.instance
+        .onUpgrade(database, 10, AppDatabase.schemaVersion);
+    final tag = await addTag('Travel');
+    expect((await TagDao.get(tag.id!))!.shape, TagShape.pill);
+    await TagDao.update(tag.copy(shape: TagShape.square));
+    expect((await TagDao.get(tag.id!))!.shape, TagShape.square);
+    changeSetting(Settings.binDays, 7);
+    await store.discard([saved]);
+    await reloadEverything();
+    expect(store.entries, isEmpty);
+    await store.purgeExpired();
+    expect((await EntryDao.getAll(inBin: true)).single.id, saved.id);
+    await store.restoreFromBin(saved.id!);
+    await expectLater(
+        store.deleteMany([saved], onlyBinned: true), throwsStateError);
+    expect(store.entries.single.id, saved.id);
+    expect(await imageFiles.exists('bin.jpg'), isTrue);
+    await store.discard([saved]);
+    await database.update('entry_bin', {'expires_at': 0});
+    await store.purgeExpired();
+    expect(await EntryDao.getAll(inBin: true), isEmpty);
+    expect(await imageFiles.exists('bin.jpg'), isFalse);
   });
 
   test('persists an entry with its tags and images together', () async {

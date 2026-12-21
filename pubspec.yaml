@@ -1,7 +1,7 @@
 name: daily_you
 description: Every day is worth remembering...
-publish_to: 'none'
-version: 1.1.1+1001001
+publish_to: "none"
+version: 1.2.1+1002001
 
 environment:
   sdk: ">=3.0.0"
@@ -38,6 +38,8 @@ dependencies:
     path: packages/backup_crypto
   external_opener:
     path: packages/external_opener
+  record_mood:
+    path: packages/record_mood
   performance_hint:
     path: packages/performance_hint
   device_info_plus: ^13.3.0
@@ -62,6 +64,7 @@ dependencies:
   local_auth: ^3.0.1
   crypto: ^3.0.6
   xml: ^7.0.1
+  timezone: ^0.11.1
   csv: ^8.0.0
   quick_actions: ^1.1.0
   flutter_displaymode: ^0.7.0
@@ -101,6 +104,7 @@ flutter:
   assets:
     - assets/daily_you_First_Steps.webp
     - assets/icons/
+    - assets/logo_mark.svg
   shaders:
     - shaders/mood_burst.frag
 

@@ -1,3 +1,5 @@
+import 'package:daily_you/utils/wall_clock.dart';
+
 const String imagesTable = 'entry_images';
 
 class EntryImageFields {
@@ -59,7 +61,7 @@ class EntryImage {
         entryId: entryId,
         imgPath: path,
         imgRank: 0,
-        timeCreate: DateTime.now(),
+        timeCreate: WallClock.now(),
       ));
     }
     return result;

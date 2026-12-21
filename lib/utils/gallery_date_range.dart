@@ -10,6 +10,34 @@ import 'package:shamsi_date/shamsi_date.dart';
 
 typedef DayRange = ({DateTime start, DateTime endExclusive});
 
+enum DatePreset {
+  lastWeek,
+  thisMonth,
+  last30Days,
+  thisYear,
+  lastYear;
+
+  CustomRangeSelection range(DateTime now, {required bool isJalali}) {
+    final today = _dayOf(now);
+    final year = TimeManager.calendarYearOf(today, isJalali);
+    final january = firstDayOfYear(year, isJalali: isJalali);
+    DateTime before(DateTime date, int days) =>
+        DateTime(date.year, date.month, date.day - days);
+    if (this == lastYear) {
+      return CustomRangeSelection(
+          firstDayOfYear(year - 1, isJalali: isJalali), before(january, 1));
+    }
+    final start = switch (this) {
+      lastWeek => before(today, 6),
+      last30Days => before(today, 29),
+      thisMonth => before(
+          today, (isJalali ? Jalali.fromDateTime(today).day : today.day) - 1),
+      _ => january,
+    };
+    return CustomRangeSelection(start, today);
+  }
+}
+
 DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 
 DateTime _nextDayOf(DateTime date) =>

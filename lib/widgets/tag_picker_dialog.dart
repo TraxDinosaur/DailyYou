@@ -19,6 +19,7 @@ import 'package:daily_you/widgets/tracker_value_dialog.dart';
 import 'package:daily_you/utils/bulk_tag_editor.dart';
 import 'package:daily_you/utils/tag_name_sanitizer.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:daily_you/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 
@@ -535,6 +536,7 @@ class _TagPickerDialogState extends State<TagPickerDialog> {
                 chipBuilder: (tag) => TagChip(
                   tag: tag,
                   onTap: () async {
+                    HapticFeedback.selectionClick();
                     switch (widget.mode) {
                       case TagPickerMode.attach:
                         await widget.source!.attach(context, tag);

@@ -10,6 +10,15 @@ const String templateTagsTable = 'template_tags';
 
 enum TagPresence { none, some, all }
 
+enum TagShape {
+  pill,
+  rounded,
+  square;
+
+  static TagShape parse(Object? value) =>
+      values.where((shape) => shape.name == value).firstOrNull ?? pill;
+}
+
 enum TagType {
   label,
   tracker;
@@ -27,6 +36,7 @@ class TagFields {
     iconType,
     name,
     tagType,
+    shape,
     color,
     sortOrder,
     timeCreate,
@@ -38,6 +48,7 @@ class TagFields {
   static const String iconType = 'icon_type';
   static const String name = 'name';
   static const String tagType = 'tag_type';
+  static const String shape = 'shape';
   static const String color = 'color';
   static const String sortOrder = 'sort_order';
   static const String timeCreate = 'time_create';
@@ -51,6 +62,7 @@ class Tag {
   final TagIconType iconType;
   final String name;
   final TagType tagType;
+  final TagShape shape;
   final int? color;
   final int sortOrder;
   final DateTime timeCreate;
@@ -63,6 +75,7 @@ class Tag {
     this.iconType = TagIconType.character,
     required this.name,
     required this.tagType,
+    this.shape = TagShape.pill,
     this.color,
     this.sortOrder = 0,
     required this.timeCreate,
@@ -76,6 +89,7 @@ class Tag {
     TagIconType? iconType,
     String? name,
     TagType? tagType,
+    TagShape? shape,
     int? color,
     int? sortOrder,
     DateTime? timeCreate,
@@ -88,6 +102,7 @@ class Tag {
         iconType: iconType ?? this.iconType,
         name: name ?? this.name,
         tagType: tagType ?? this.tagType,
+        shape: shape ?? this.shape,
         color: color ?? this.color,
         sortOrder: sortOrder ?? this.sortOrder,
         timeCreate: timeCreate ?? this.timeCreate,
@@ -101,6 +116,7 @@ class Tag {
         iconType: TagIconType.fromInt(json[TagFields.iconType] as int?),
         name: json[TagFields.name] as String,
         tagType: TagType.fromInt(json[TagFields.tagType] as int),
+        shape: TagShape.parse(json[TagFields.shape]),
         color: json[TagFields.color] as int?,
         sortOrder: (json[TagFields.sortOrder] as int?) ?? 0,
         timeCreate: DateTime.parse(json[TagFields.timeCreate] as String),
@@ -114,6 +130,7 @@ class Tag {
         TagFields.iconType: iconType.toInt(),
         TagFields.name: name,
         TagFields.tagType: tagType.toInt(),
+        TagFields.shape: shape.name,
         TagFields.color: color,
         TagFields.sortOrder: sortOrder,
         TagFields.timeCreate: timeCreate.toIso8601String(),

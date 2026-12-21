@@ -1,14 +1,25 @@
+# Hybrid 1.2.1 update candidate — 2026-12-21
+
+- Base: hybrid-v1.1.1 (`145d41c8`). Daily You v3.12.0 (`b7300a64`) merged with hybrid-specific security, branding, signing and editor behavior retained. New features include onboarding, mood widget and reminder actions, day rollover refresh and multi-journal Day One imports.
+- June v2.4.0 (`49e4501a`) behavior adapted to Flutter: in-memory inverted index with existing fuzzy ranking, five date presets, tag haptics and shapes, tagged journal browsing, year activity grid, expanded-width journal sidebar, configurable bin retention, single-backup rotation and opt-in release checks. Hybrid uses its own data model and WebDAV protocol, not June's Room database or Compose UI. Release announcements use GitHub release pages, not a separate feed. Split view is for browsing, not a dual-pane editor.
+- Android `com.traxdinosaur.dailyyou`, code `10020010`. Published v1.1.1 uses the Android Debug certificate with SHA-256 `ca8c54137c6a3138c1a0d32899989c3f8c0fb8b233243dc61f0ca0c7ba4bc361`. A different debug keystore will not update this app. Preserve signing continuity and plan a supported key migration before switching certificates.
+- Schema 11 adds `entry_bin` and `tags.shape`. Back up before upgrading. Original v1.1.1 and local v1.2.0 use schema 10. Device upgrade, live WebDAV, notification delivery, battery and performance still require hardware checks.
+
+Validation: both Flutter test shards passed (805 + 713). Scoped Dart analysis of the final 33 changed Dart files reported no issues. The fdroid release APK built with compile SDK 37, target SDK 36 and minimum SDK 24. APK v2 signature verified and matched the published v1.1.1 signer. No device was attached.
+
+Artifact: `build/app/outputs/flutter-apk/Daily-You-Hybrid-v1.2.1.apk` (SHA-256 `e7dc6987b19194644e44a8124f80ad42b3ceab5990554de4a9ed065be83fde1d`).
+
 # Hybrid 1.1.0 upstream synchronization
 
 Date: 2026-11-15
 
 ## Source revisions
 
-| Source | Previous reference | Integrated reference |
-| --- | --- | --- |
-| Hybrid application | `6263bfd2` (1.0.0+1000001) | 1.1.0+1001000 |
-| Demizo/Daily_You | `88f49152`, based on v3.6.1 | [`8984962`](https://github.com/Demizo/Daily_You/commit/8984962): v3.10.0 plus subsequent gallery/search commits |
-| DenserMeerkat/June | `9f359d3` (local v2.1.0-era reference) | [`fbddaaa3`](https://github.com/DenserMeerkat/June/commit/fbddaaa3002e78f888f4b960405dd5a3faf19d82) |
+| Source             | Previous reference                     | Integrated reference                                                                                            |
+| ------------------ | -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Hybrid application | `6263bfd2` (1.0.0+1000001)             | 1.1.0+1001000                                                                                                   |
+| Demizo/Daily_You   | `88f49152`, based on v3.6.1            | [`8984962`](https://github.com/Demizo/Daily_You/commit/8984962): v3.10.0 plus subsequent gallery/search commits |
+| DenserMeerkat/June | `9f359d3` (local v2.1.0-era reference) | [`fbddaaa3`](https://github.com/DenserMeerkat/June/commit/fbddaaa3002e78f888f4b960405dd5a3faf19d82)             |
 
 The earlier workspace porting log described a completed v3.10 merge, but that merge was absent from the actual v1.0.0 Git history and source. This update uses the committed application as its baseline. The June checkout remains untouched; its newer reference was fetched into the hybrid repository for comparison. The integrated branch tips include unreleased development changes, not just release tags.
 
@@ -39,18 +50,18 @@ The media/runtime dependencies and local external_opener/performance_hint packag
 
 ## Verification
 
-| Check | Result |
-| --- | --- |
-| Baseline hybrid tests before changes | 363 passed |
-| Final full Flutter test suite | 1,401 passed, zero failures |
-| Final UI/settings/import focused suite | 127 passed |
-| Entry-store and hybrid bulk-deletion suite | 13 passed |
-| Final portable-import and legacy-backup restore suite | 8 passed |
-| Dart analysis of lib, test, packages and tool | No issues found |
-| fdroid debug APK | Built successfully |
-| Final fdroid release APK | Built successfully, 41.0 MiB |
-| APK identity | com.traxdinosaur.dailyyou, version 1.1.0, version code 10010000 |
-| APK signature | v2 verified; certificate matches the existing v1.0.0 arm64 APK |
+| Check                                                 | Result                                                          |
+| ----------------------------------------------------- | --------------------------------------------------------------- |
+| Baseline hybrid tests before changes                  | 363 passed                                                      |
+| Final full Flutter test suite                         | 1,401 passed, zero failures                                     |
+| Final UI/settings/import focused suite                | 127 passed                                                      |
+| Entry-store and hybrid bulk-deletion suite            | 13 passed                                                       |
+| Final portable-import and legacy-backup restore suite | 8 passed                                                        |
+| Dart analysis of lib, test, packages and tool         | No issues found                                                 |
+| fdroid debug APK                                      | Built successfully                                              |
+| Final fdroid release APK                              | Built successfully, 41.0 MiB                                    |
+| APK identity                                          | com.traxdinosaur.dailyyou, version 1.1.0, version code 10010000 |
+| APK signature                                         | v2 verified; certificate matches the existing v1.0.0 arm64 APK  |
 
 Delivery artifact: `build/app/outputs/flutter-apk/Daily-You-Hybrid-v1.1.0.apk`.
 

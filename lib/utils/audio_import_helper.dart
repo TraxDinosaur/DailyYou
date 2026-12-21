@@ -1,5 +1,6 @@
 // Behavior based on DenserMeerkat/June (GPL-3.0)
 import 'dart:typed_data';
+import 'package:daily_you/utils/wall_clock.dart';
 
 import 'package:crypto/crypto.dart';
 import 'package:daily_you/database/song_storage.dart';
@@ -42,7 +43,7 @@ class AudioImportHelper {
       previewUrl: storageFileName,
       previewStartMs: previewStartMs,
       previewEndMs: previewEndMs,
-      timeCreate: DateTime.now(),
+      timeCreate: WallClock.now(),
     );
   }
 

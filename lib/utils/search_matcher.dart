@@ -51,7 +51,8 @@ class _RankedWord {
 
 typedef SearchTiers = ({List<int> exact, List<int> partial});
 
-SearchTiers tierByMatch(List<String> foldedTexts, String query) {
+SearchTiers tierByMatch(List<String> foldedTexts, String query,
+    {Map<int, List<int>>? postings}) {
   final words = [for (final word in _searchWords(query)) _RankedWord(word)];
   if (words.isEmpty) {
     return (
@@ -62,7 +63,25 @@ SearchTiers tierByMatch(List<String> foldedTexts, String query) {
 
   final exact = <int>[];
   final partial = <int>[];
-  for (var position = 0; position < foldedTexts.length; position++) {
+  List<int>? candidates;
+  if (postings != null) {
+    for (final word in words) {
+      // At least one of budget + 1 distinct units must survive edits.
+      final units = word.text.codeUnits.toSet().toList();
+      if (units.length <= word.budget) continue;
+      int count(int unit) => postings[unit]?.length ?? 0;
+      units.sort((a, b) => count(a).compareTo(count(b)));
+      final rare = units.take(word.budget + 1);
+      if (rare.fold<int>(0, (n, unit) => n + count(unit)) >=
+          (candidates?.length ?? foldedTexts.length)) {
+        continue;
+      }
+      candidates = {for (final unit in rare) ...?postings[unit]}.toList()
+        ..sort();
+    }
+  }
+  for (var i = 0; i < (candidates?.length ?? foldedTexts.length); i++) {
+    final position = candidates?[i] ?? i;
     final text = foldedTexts[position];
     if (words.every((word) => text.contains(word.text))) {
       exact.add(position);

@@ -395,6 +395,48 @@ class AppLocalizationsTa extends AppLocalizations {
   String get titleHint => 'தலைப்பு…';
 
   @override
+  String get tagPill => 'Pill';
+
+  @override
+  String get tagRounded => 'Rounded';
+
+  @override
+  String get tagSquare => 'Square';
+
+  @override
+  String get binTitle => 'Recently deleted';
+
+  @override
+  String get binRetention => 'Keep newly deleted logs';
+
+  @override
+  String get binOff => 'Off (delete permanently)';
+
+  @override
+  String binDaysLabel(int days) {
+    return '$days days';
+  }
+
+  @override
+  String moveToBin(int days) {
+    return 'Move to Recently deleted for $days days? Logs and attachments remain in backups. WebDAV deletion waits until permanent removal.';
+  }
+
+  @override
+  String get deleteForeverPrompt =>
+      'Permanently delete this log and its attachments? This cannot be undone.';
+
+  @override
+  String get releaseChecks => 'Check for updates on startup';
+
+  @override
+  String get releaseChecksHint =>
+      'Contacts GitHub at most once a day when network access is enabled.';
+
+  @override
+  String get releaseAvailable => 'Update available';
+
+  @override
   String get deleteLogTitle => 'பதிவை நீக்கு';
 
   @override
@@ -542,6 +584,13 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get settingsFixedReminderTimeDescription =>
       'நினைவூட்டலுக்கு ஒரு குறிப்பிட்ட நேரத்தைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get settingsExactAlarmsTitle => 'Allow exact alarms?';
+
+  @override
+  String get settingsExactAlarmsDescription =>
+      'Alarms may be delayed by several minutes unless you allow exact alarms.';
 
   @override
   String get settingsAlwaysSendReminderTitle =>
@@ -783,6 +832,20 @@ class AppLocalizationsTa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String dateFilterLastDays(int count) {
+    return 'Last $count days';
+  }
+
+  @override
+  String get dateFilterThisMonth => 'This month';
+
+  @override
+  String get dateFilterThisYear => 'This year';
+
+  @override
+  String get dateFilterLastYear => 'Last year';
 
   @override
   String dateFilterLastMonths(num count) {
@@ -1111,6 +1174,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get formatDaylio => 'Daylio';
 
   @override
+  String get formatDayOne => 'Day One';
+
+  @override
   String get formatDiarium => 'Diarium';
 
   @override
@@ -1189,6 +1255,10 @@ class AppLocalizationsTa extends AppLocalizations {
       'கடவுச்சொற்கள் பொருந்தவில்லை';
 
   @override
+  String get settingsSecurityPasswordWarning =>
+      'If you forget it, you won\'t be able to open Daily You.';
+
+  @override
   String get requiredPrompt => 'தேவை';
 
   @override
@@ -1220,6 +1290,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get settingsConsiderSupporting => 'ஆதரிப்பதை கருத்தில் கொள்ளுங்கள்';
+
+  @override
+  String get supportBannerOpenSourceTitle => 'Daily You is open-source';
+
+  @override
+  String get supportBannerFeedbackPrompt => 'Share your feedback';
 
   @override
   String get imagesTitle => 'படங்கள்';
@@ -1306,6 +1382,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get removeTagsTitle => 'Remove Tags';
+
+  @override
+  String get discardChangesTitle => 'Discard changes?';
+
+  @override
+  String get discardChangesDescription => 'Your changes will be lost.';
 
   @override
   String get applyButtonLabel => 'Apply';
@@ -1472,4 +1554,60 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get chooseMoodEmoji => 'Choose emoji';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get onboardingFinish => 'Start journaling';
+
+  @override
+  String get onboardingImportTitle => 'Coming from another app?';
+
+  @override
+  String get onboardingImportDescription =>
+      'Bring your existing logs, or start fresh.';
+
+  @override
+  String get onboardingStorageNote => 'You can change these later in Settings.';
+
+  @override
+  String get onboardingWelcomeTitle => 'Welcome to Daily You';
+
+  @override
+  String get onboardingWelcomeDescription => 'Every day is worth remembering.';
+
+  @override
+  String get onboardingRemindersTitle => 'Make it a habit';
+
+  @override
+  String get onboardingStorageTitle => 'Keep your logs safe';
+
+  @override
+  String get onboardingRestore => 'Restore from a backup';
+
+  @override
+  String get onboardingMoodsCustomize => 'Customize moods';
+
+  @override
+  String get onboardingRemindersDescription =>
+      'Set random or scheduled reminders to capture your day.';
+
+  @override
+  String get permissionDeniedTitle => 'Permission needed';
+
+  @override
+  String get settingsAutoBackupNotificationsRequired =>
+      'Automatic backups need the notification permission so they can run in the background.';
+
+  @override
+  String get settingsRemindersNotificationsRequired =>
+      'Reminders need the notification permission.';
+
+  @override
+  String get storagePermissionDenied =>
+      'Choosing a folder needs the storage permission.';
 }

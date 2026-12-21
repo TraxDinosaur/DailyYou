@@ -1,3 +1,6 @@
+import 'package:daily_you/utils/app_distribution.dart';
+import 'package:daily_you/utils/network_gate.dart';
+import 'package:daily_you/widgets/settings_toggle.dart';
 import 'package:daily_you/config_provider.dart';
 import 'package:daily_you/device_info_service.dart';
 import 'package:daily_you/pages/settings/developer_settings_page.dart';
@@ -72,6 +75,14 @@ class _AboutSettingsState extends State<AboutSettings> {
               }
             },
           ),
+          if (!isPlayStoreBuild && NetworkGate.isNetworkAllowed)
+            SettingsToggle(
+              title: AppLocalizations.of(context)!.releaseChecks,
+              hint: AppLocalizations.of(context)!.releaseChecksHint,
+              setting: Settings.checkUpdates,
+              onChanged: (value) =>
+                  configProvider.set(Settings.checkUpdates, value),
+            ),
           SettingsIconAction(
               title: AppLocalizations.of(context)!.settingsSourceCode,
               hint: "github.com/TraxDinosaur/DailyYou",

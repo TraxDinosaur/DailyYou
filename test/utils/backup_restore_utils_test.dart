@@ -27,6 +27,21 @@ void main() {
 
   tearDown(() => root.deleteSync(recursive: true));
 
+  test('single automatic backup replaces only verified app archives', () async {
+    const latest = 'daily_you_auto_backup_latest.zip';
+    const upload = 'daily_you_auto_backup_2026-12-21T01-02-03.123.zip';
+    const custom = 'daily_you_auto_backup_personal.zip';
+    await backup.write(latest, bytesOf('old'));
+    await backup.write(custom, bytesOf('personal'));
+    await expectLater(BackupRestoreUtils.pruneAutoBackups(backup, 1, upload),
+        throwsStateError);
+    expect(await backup.read(latest), bytesOf('old'));
+    await backup.write(upload, bytesOf('new'));
+    await BackupRestoreUtils.pruneAutoBackups(backup, 1, upload);
+    expect(await backup.read(latest), bytesOf('new'));
+    expect(await backup.list(), unorderedEquals([latest, custom]));
+  });
+
   test('copies every backed up image into the destination', () async {
     await backup.write('one.jpg', bytesOf('one'));
     await backup.write('two.jpg', bytesOf('two'));

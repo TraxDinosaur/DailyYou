@@ -4,9 +4,10 @@
 
 import 'dart:io';
 
+import 'package:daily_you/config_provider.dart';
+import 'package:daily_you/database/entry_store.dart';
 import 'package:daily_you/l10n/generated/app_localizations.dart';
 import 'package:daily_you/models/entry.dart';
-import 'package:daily_you/providers/entries_provider.dart';
 import 'package:daily_you/providers/gallery_selection.dart';
 import 'package:daily_you/providers/tags_provider.dart';
 import 'package:daily_you/utils/backup_restore_utils.dart';
@@ -86,10 +87,14 @@ Future<void> selectAllEntries(
 }
 
 Future<bool> deleteEntries(BuildContext context, List<Entry> entries) async {
+  final days = ConfigProvider.instance.get(Settings.binDays);
+  final l10n = AppLocalizations.of(context)!;
   final confirmed = await showDeleteConfirmDialog(context,
-      message: AppLocalizations.of(context)!.deleteLogsMessage(entries.length));
+      message: days == 0
+          ? l10n.deleteLogsMessage(entries.length)
+          : l10n.moveToBin(days));
   if (!confirmed) return false;
-  await EntriesProvider.instance.deleteMany(entries);
+  await EntryStore.instance.discard(entries);
   return true;
 }
 

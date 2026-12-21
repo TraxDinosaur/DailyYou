@@ -71,8 +71,8 @@ class Settings {
       Setting<int>("onThisDayNotificationHour", 12);
   static const onThisDayNotificationMinute =
       Setting<int>("onThisDayNotificationMinute", 0);
-  static const dismissedNotificationOnboarding =
-      Setting<bool>("dismissedNotificationOnboarding", false);
+  static const onboardingCompleted =
+      Setting<bool?>("onboardingCompleted", null);
   static const defaultTemplate = Setting<int>("defaultTemplate", -1);
   static const imageQualityLevel =
       Setting<String>("imageQualityLevel", ImageQuality.medium);
@@ -145,6 +145,9 @@ class Settings {
   static const lastAutoBackup =
       Setting<String>("lastAutoBackup", "", secure: true);
   static const allowNetworkAccess = Setting<bool>("allowNetworkAccess", false);
+  static const checkUpdates = Setting<bool>('checkUpdates', false);
+  static const lastUpdateCheck = Setting<int>('lastUpdateCheck', 0);
+  static const binDays = Setting<int>('binDays', 0);
   static const developerModeEnabled =
       Setting<bool>("developerModeEnabled", false);
   static const diagnosticLoggingEnabled =
@@ -209,7 +212,7 @@ class Settings {
     onThisDayNotifications,
     onThisDayNotificationHour,
     onThisDayNotificationMinute,
-    dismissedNotificationOnboarding,
+    onboardingCompleted,
     defaultTemplate,
     imageQualityLevel,
     audioQualityLevel,
@@ -251,6 +254,9 @@ class Settings {
     lastBackup,
     lastAutoBackup,
     allowNetworkAccess,
+    checkUpdates,
+    lastUpdateCheck,
+    binDays,
     developerModeEnabled,
     diagnosticLoggingEnabled,
     screenProtection,
@@ -574,7 +580,7 @@ class ConfigProvider with ChangeNotifier {
     if (PlatformDispatcher.instance.alwaysUse24HourFormat) return true;
     String formattedTime =
         DateFormat.jm(PlatformDispatcher.instance.locale.toString())
-            .format(DateTime.now());
+            .format(DateTime(2000));
     // If the output contains text, it's a 12-hour format
     return !formattedTime.contains(RegExp(r'[A-Za-z]'));
   }

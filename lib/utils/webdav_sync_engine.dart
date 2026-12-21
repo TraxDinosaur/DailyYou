@@ -1,5 +1,6 @@
 // Behavior based on DenserMeerkat/June (GPL-3.0)
 import 'dart:convert';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'dart:io';
 
 import 'package:daily_you/config_provider.dart';
@@ -26,7 +27,8 @@ class SyncTombstone {
       );
 }
 
-typedef WebDavHttpHandler = Future<({int statusCode, Uint8List body})?> Function(
+typedef WebDavHttpHandler = Future<({int statusCode, Uint8List body})?>
+    Function(
   String method,
   Uri uri,
   Map<String, String> headers,
@@ -71,7 +73,7 @@ class WebDavSyncEngine {
   static Future<void> recordTombstone(int entryId) async {
     final list = getTombstones();
     list.removeWhere((t) => t.id == entryId);
-    list.add(SyncTombstone(id: entryId, deletedAt: DateTime.now()));
+    list.add(SyncTombstone(id: entryId, deletedAt: WallClock.now()));
     await ConfigProvider.instance.set(
       Settings.syncTombstones,
       jsonEncode(list.map((t) => t.toJson()).toList()),
@@ -105,8 +107,8 @@ class WebDavSyncEngine {
       }
       final response =
           await request.close().timeout(const Duration(seconds: 15));
-      final bytes = await response.fold<List<int>>(
-          <int>[], (buffer, chunk) => buffer..addAll(chunk));
+      final bytes = await response
+          .fold<List<int>>(<int>[], (buffer, chunk) => buffer..addAll(chunk));
       client.close();
       return (
         statusCode: response.statusCode,
@@ -138,7 +140,8 @@ class WebDavSyncEngine {
     }
 
     final authHeader = 'Basic ${base64Encode(utf8.encode('$user:$pass'))}';
-    final baseUri = Uri.parse(baseUrlStr.endsWith('/') ? baseUrlStr : '$baseUrlStr/');
+    final baseUri =
+        Uri.parse(baseUrlStr.endsWith('/') ? baseUrlStr : '$baseUrlStr/');
     final entriesFolderUri = baseUri.resolve('Daily_You/entries/');
 
     // Ensure remote folder exists via MKCOL
@@ -159,6 +162,8 @@ class WebDavSyncEngine {
 
     final tombstones = getTombstones();
     final localEntries = await EntryDao.getAll();
+    final binned =
+        (await EntryDao.getAll(inBin: true)).map((e) => e.id).toSet();
     final localMap = {for (final e in localEntries) e.id!: e};
 
     // 1. Fetch remote manifest / listing via PROPFIND
@@ -176,7 +181,7 @@ class WebDavSyncEngine {
       final idRegex = RegExp(r'entry_(\d+)\.json');
       for (final match in idRegex.allMatches(bodyStr)) {
         final id = match.group(1)!;
-        remoteFiles['entry_$id.json'] = DateTime.now();
+        remoteFiles['entry_$id.json'] = WallClock.now();
       }
     }
 
@@ -222,9 +227,14 @@ class WebDavSyncEngine {
 
     // 4. Download remote entries that don't exist locally
     for (final remoteFileName in remoteFiles.keys) {
-      final idStr = remoteFileName.replaceAll('entry_', '').replaceAll('.json', '');
+      final idStr =
+          remoteFileName.replaceAll('entry_', '').replaceAll('.json', '');
       final id = int.tryParse(idStr);
-      if (id == null || tombstones.any((t) => t.id == id)) continue;
+      if (id == null ||
+          binned.contains(id) ||
+          tombstones.any((t) => t.id == id)) {
+        continue;
+      }
 
       if (!localMap.containsKey(id)) {
         final getRes = await _sendRequest(
@@ -245,7 +255,7 @@ class WebDavSyncEngine {
     }
 
     await ConfigProvider.instance
-        .set(Settings.webDavLastSync, DateTime.now().toIso8601String());
+        .set(Settings.webDavLastSync, WallClock.now().toIso8601String());
     await EntriesProvider.instance.load();
 
     return WebDavSyncResult(

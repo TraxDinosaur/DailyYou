@@ -5,9 +5,12 @@
 import 'package:daily_you/models/tag.dart';
 import 'package:daily_you/models/tag_category.dart';
 import 'package:daily_you/providers/tags_provider.dart';
+import 'package:daily_you/providers/entries_provider.dart';
+import 'package:daily_you/pages/entries_list_page.dart';
 import 'package:daily_you/utils/backup_restore_utils.dart';
 import 'package:daily_you/utils/tag_category_visuals.dart';
 import 'package:daily_you/utils/templates_tags_transfer.dart';
+import 'package:daily_you/utils/wall_clock.dart';
 import 'package:daily_you/widgets/app_dialog.dart';
 import 'package:daily_you/widgets/edit_category.dart';
 import 'package:daily_you/widgets/edit_tag.dart';
@@ -173,7 +176,8 @@ class _TagsSettingsState extends State<TagsSettings> {
               categoryId: categoryId,
               sortOrder: index,
               timeCreate: tag.timeCreate,
-              timeModified: categoryChanged ? DateTime.now() : tag.timeModified,
+              timeModified:
+                  categoryChanged ? WallClock.now() : tag.timeModified,
             ));
           }
         }
@@ -252,11 +256,29 @@ class _TagsSettingsState extends State<TagsSettings> {
         alignment: Alignment.centerLeft,
         child: TagChip(tag: tag),
       ),
-      trailing: Text(
-        AppLocalizations.of(context)!
-            .logCount(provider.entryCountForTag(tag.id!)),
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
+      trailing: Builder(builder: (context) {
+        final entries = context.watch<EntriesProvider>();
+        final count = entries.entries
+            .where((e) => provider
+                .getEntryTagsForEntry(e.id!)
+                .any((t) => t.tagId == tag.id))
+            .length;
+        return TextButton(
+          onPressed: count == 0
+              ? null
+              : () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (_) => EntriesListPage(
+                            index: 0,
+                            getEntries: () => entries.entries
+                                .where((e) => provider
+                                    .getEntryTagsForEntry(e.id!)
+                                    .any((t) => t.tagId == tag.id))
+                                .toList())),
+                  ),
+          child: Text(AppLocalizations.of(context)!.logCount(count)),
+        );
+      }),
     );
   }
 

@@ -6,6 +6,7 @@ import 'package:daily_you/l10n/generated/app_localizations.dart';
 import 'package:daily_you/storage/storage_picker.dart';
 import 'package:daily_you/utils/imports/import_daybook.dart' as daybook;
 import 'package:daily_you/utils/imports/import_daylio.dart' as daylio;
+import 'package:daily_you/utils/imports/import_dayone.dart' as dayone;
 import 'package:daily_you/utils/imports/import_diarium.dart' as diarium;
 import 'package:daily_you/utils/imports/import_diaro.dart' as diaro;
 import 'package:daily_you/utils/imports/import_format.dart';
@@ -61,10 +62,6 @@ class ImportRegistry {
   const ImportRegistry(this.options);
 
   static final ImportRegistry instance = ImportRegistry([
-    ImportFormatOption(ImportFormat.dayOne, (_) => 'Day One',
-        (source, _) => parsePortable(source, PortableFormat.dayOne),
-        pickerExtensions: _jsonAndZipExtensions,
-        pickerMimeTypes: _jsonAndZipMimeTypes),
     ImportFormatOption(ImportFormat.storyPad, (_) => 'StoryPad',
         (source, _) => parsePortable(source, PortableFormat.storyPad),
         pickerExtensions: _jsonAndZipExtensions,
@@ -87,6 +84,14 @@ class ImportRegistry {
       (localizations) => localizations.formatDaylio,
       (source, _) => daylio.parseDaylio(source),
       kind: ImportSourceKind.archive,
+    ),
+    ImportFormatOption(
+      ImportFormat.dayOne,
+      (localizations) => localizations.formatDayOne,
+      (source, localizations) => dayone.parseDayOne(source,
+          favoriteTagName: localizations.tagFavoriteName),
+      pickerExtensions: _jsonAndZipExtensions,
+      pickerMimeTypes: _jsonAndZipMimeTypes,
     ),
     ImportFormatOption(
       ImportFormat.diarium,
